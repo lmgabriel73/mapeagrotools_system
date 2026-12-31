@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useProjectStore } from "@/store";
 import type { CoordPoint } from "@/store/types";
-import { extractMemorialLegs, legsToReconstituicaoLines } from "@/lib/io/read-memorial";
+import { extractMemorialLegs, extractMemorialStartCoords, legsToReconstituicaoLines } from "@/lib/io/read-memorial";
 import { extractTextFromDocx } from "@/lib/io/read-docx";
 import { downloadTextFile } from "@/lib/io/write-txt-csv";
 import { computeTraverseClosure } from "@/features/reconstituicao/traverse.logic";
@@ -69,13 +69,18 @@ export function ReconstituicaoPanel() {
     if (!file) return;
     try {
       const rawText = file.name.toLowerCase().endsWith(".docx") ? await extractTextFromDocx(file) : await file.text();
+      const start = extractMemorialStartCoords(rawText);
+      if (start.x !== undefined) setStartX(start.x.toFixed(4));
+      if (start.y !== undefined) setStartY(start.y.toFixed(4));
+      if (start.z !== undefined) setStartZ(start.z.toFixed(3));
       const legs = extractMemorialLegs(rawText);
       if (legs.length === 0) {
         setStatus(`Nenhum trecho de azimute/rumo e distância encontrado em ${file.name}.`);
         return;
       }
       setLegsText(legsToReconstituicaoLines(legs));
-      setStatus(`${legs.length} trecho(s) extraído(s) de ${file.name}.`);
+      const coordNote = start.x !== undefined || start.y !== undefined ? " + coordenadas iniciais" : "";
+      setStatus(`${legs.length} trecho(s) extraído(s)${coordNote} de ${file.name}.`);
     } catch {
       setStatus(`Erro ao extrair memorial de ${file.name}.`);
     } finally {
@@ -132,4 +137,5 @@ export function ReconstituicaoPanel() {
     </div>
   );
 }
+
 

@@ -7,6 +7,50 @@ export interface ExtractedLeg {
   confrontante: string;
 }
 
+export interface MemorialStartCoords {
+  x?: number;
+  y?: number;
+  z?: number;
+}
+
+function parseLocaleNumber(raw: string): number {
+  const cleaned = raw.trim();
+  const normalized = cleaned.includes(",")
+    ? cleaned.replace(/\./g, "").replace(",", ".")
+    : cleaned;
+  return Number(normalized);
+}
+
+export function extractMemorialStartCoords(rawText: string): MemorialStartCoords {
+  const flat = rawText.replace(/\r?\n/g, " ").replace(/\s+/g, " ");
+  const opening = flat.slice(0, 1200);
+
+  const eMatch = opening.match(
+    /(?:^|[\s,;(])(?:E|X)(?:\s*[:=]|\s+)\s*([\d.,]+)\s*m?(?=[\s,;).]|$)/i
+  );
+  const nMatch = opening.match(
+    /(?:^|[\s,;(])(?:N|Y)(?:\s*[:=]|\s+)\s*([\d.,]+)\s*m?(?=[\s,;).]|$)/i
+  );
+  const zMatch = opening.match(
+    /(?:altitude(?:\s+[Zh])?|cota|\bZ|\bh)(?:\s*[:=]|\s+)\s*(-?[\d.,]+)\s*m?(?=[\s,;).]|$)/i
+  );
+
+  const out: MemorialStartCoords = {};
+  if (eMatch) {
+    const val = parseLocaleNumber(eMatch[1]);
+    if (Number.isFinite(val)) out.x = Number(val.toFixed(4));
+  }
+  if (nMatch) {
+    const val = parseLocaleNumber(nMatch[1]);
+    if (Number.isFinite(val)) out.y = Number(val.toFixed(4));
+  }
+  if (zMatch) {
+    const val = parseLocaleNumber(zMatch[1]);
+    if (Number.isFinite(val)) out.z = Number(val.toFixed(3));
+  }
+  return out;
+}
+
 export function extractMemorialLegs(rawText: string): ExtractedLeg[] {
   const normalized = rawText.replace(/\r?\n/g, " ").replace(/\s+/g, " ");
   const clauses = normalized.split(/;\s*/);
@@ -21,10 +65,7 @@ export function extractMemorialLegs(rawText: string): ExtractedLeg[] {
     );
     if (!distMatch || !angMatch) continue;
 
-    const distClean = distMatch[1].includes(",")
-      ? distMatch[1].replace(/\./g, "").replace(",", ".")
-      : distMatch[1];
-    const distanceM = Number(distClean);
+    const distanceM = parseLocaleNumber(distMatch[1]);
     const angleRaw = angMatch[1].trim();
     const azimuthDeg = parseAngleOrBearingToAzimuth(angleRaw);
 
