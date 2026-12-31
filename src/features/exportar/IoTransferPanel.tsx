@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useProjectStore } from "@/store";
 import { BRAZIL_UTM_ZONES, type BrazilUtmZone } from "@/lib/geo/utm-to-latlon";
 import { parseVerticesText } from "@/lib/io/read-txt-csv";
+import { parseGeoJsonVertices, parseKmlVertices } from "@/lib/io/read-kml-geojson";
 import { buildVerticesDelimited, downloadTextFile } from "@/lib/io/write-txt-csv";
 import { buildPolygonDxf } from "@/lib/io/write-dxf";
 import { buildPolygonKml, buildSigRiDecimalPolygon } from "@/lib/io/write-kml-sigri";
@@ -16,22 +17,42 @@ export function IoTransferPanel() {
   const [rawText, setRawText] = useState("");
   const [msg, setMsg] = useState("Pronto para importar ou exportar.");
 
-  const handleImportText = () => {
-    const parsed = parseVerticesText(rawText);
+  const applyParsed = (parsed: ReturnType<typeof parseVerticesText>, source: string) => {
     if (parsed.length === 0) {
-      setMsg("Nenhuma linha válida encontrada (formato: CODIGO;X;Y;Z;METODO;CONFRONTANTE).");
+      setMsg(`Nenhum vértice válido encontrado em ${source}.`);
       return;
     }
     const nextMap: Record<string, (typeof parsed)[number]> = {};
     for (const pt of parsed) nextMap[pt.id] = pt;
     useProjectStore.setState({ points: nextMap });
-    setMsg(`${parsed.length} vértices importados no estado compartilhado.`);
+    setMsg(`${parsed.length} vértices importados de ${source} (fuso ${utmZone}).`);
+  };
+
+  const handleImportText = () => {
+    applyParsed(
+      parseVerticesText(rawText),
+      "texto (formato: CODIGO;X;Y;Z;METODO;CONFRONTANTE)"
+    );
   };
 
   const handleFile = async (file?: File) => {
     if (!file) return;
-    setRawText(await file.text());
-    setMsg(`Arquivo carregado: ${file.name}. Clique em "Aplicar importação".`);
+    const text = await file.text();
+    const lower = file.name.toLowerCase();
+    try {
+      if (lower.endsWith(".geojson") || lower.endsWith(".json")) {
+        applyParsed(parseGeoJsonVertices(text, utmZone), file.name);
+        return;
+      }
+      if (lower.endsWith(".kml")) {
+        applyParsed(parseKmlVertices(text, utmZone), file.name);
+        return;
+      }
+      setRawText(text);
+      setMsg(`Arquivo carregado: ${file.name}. Clique em "Aplicar importação".`);
+    } catch {
+      setMsg(`Erro ao ler ${file.name}.`);
+    }
   };
 
   const list = Object.values(points);
@@ -98,7 +119,7 @@ export function IoTransferPanel() {
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="file"
-            accept=".txt,.csv"
+            accept=".txt,.csv,.kml,.geojson,.json"
             onChange={(e) => handleFile(e.target.files?.[0])}
             className="text-[10.5px]"
           />
