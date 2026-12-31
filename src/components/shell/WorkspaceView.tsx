@@ -8,6 +8,7 @@ import { TechnicalSheetPanel } from "@/features/sala-tecnica/TechnicalSheetPanel
 import { GlebaSplitPanel } from "@/features/sala-tecnica/GlebaSplitPanel";
 import { LotesQuadraPanel } from "@/features/sala-tecnica/LotesQuadraPanel";
 import { SegmentsTablePanel } from "@/features/sala-tecnica/SegmentsTablePanel";
+import { DesenhoImportarRibbon } from "@/components/shell/DesenhoImportarRibbon";
 import { CadSideToolbar } from "@/features/desenho/CadSideToolbar";
 import { PolygonCadCanvas } from "@/features/desenho/PolygonCadCanvas";
 import { VirtualVertexPanel } from "@/features/calculos/VirtualVertexPanel";
@@ -51,7 +52,7 @@ export function WorkspaceView() {
       <ProjectSyncBar />
       <ValidationSummary />
 
-      {activeModule === "desenho" && (<><CadSideToolbar /><PolygonCadCanvas /></>)}
+      {activeModule === "desenho" && (<><DesenhoImportarRibbon mode="desenho" /><CadSideToolbar /><PolygonCadCanvas /></>)}
       {activeModule === "sala-tecnica" && (
         <>
           <GlebaSplitPanel />
