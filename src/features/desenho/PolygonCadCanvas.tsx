@@ -372,12 +372,12 @@ export function PolygonCadCanvas() {
           </aside>
         )}
         {showProps && (
-          <aside className="w-56 shrink-0 border-r border-[#cbd5e1] bg-[#f8fafc] text-[10.5px]">
-            <div className="bg-[#1b3146] px-2.5 py-1.5 font-bold tracking-wide text-white">PROPRIEDADES</div>
+          <aside className="h-[430px] w-80 shrink-0 overflow-x-auto overflow-y-scroll border-r border-[#cbd5e1] bg-[#f8fafc] p-2 text-[10.5px]">
+            <div className="sticky top-0 z-10 mb-1.5 bg-[#1b3146] px-2 py-1 font-bold tracking-wide text-white">PROPRIEDADES</div>
             <div className="border-b border-[#cbd5e1] bg-[#2a4763] px-2.5 py-1 text-[10px] font-semibold text-white">▾ Propriedade da seleção</div>
-            <div className="space-y-1.5 p-2.5 text-[#334155]">
+            <div className="space-y-1.5 px-1 py-1 text-[10.5px] text-[#334155]">
               {selectedPt ? (
-                <div className="space-y-1 font-mono text-[10px]">
+                <div className="space-y-1 font-mono text-[10.5px]">
                   <div className="font-sans text-[11px] font-bold text-[#0f172a]">{selectedPt.code}</div>
                   <div>E (X): {formatXY(selectedPt.x)} m</div>
                   <div>N (Y): {formatXY(selectedPt.y)} m</div>
@@ -388,7 +388,7 @@ export function PolygonCadCanvas() {
               ) : (
                 <p className="text-[10.5px] leading-snug text-[#64748b]">Nenhum objeto selecionado. Clique em um vértice.</p>
               )}
-              <div className="mt-2 space-y-1 border-t border-[#e2e8f0] pt-2 font-mono text-[10px]">
+              <div className="mt-2 space-y-1 border-t border-[#e2e8f0] pt-2 font-mono text-[10.5px]">
                 <div>Área: <strong>{formatXY(areaM2)} m²</strong></div>
                 <div>Hectares: <strong>{formatXY(areaHa)} ha</strong></div>
                 <div>Perímetro: <strong>{formatXY(perimeterM)} m</strong></div>
