@@ -79,7 +79,7 @@ export function WorkspaceView() {
         <IoTransferPanel />
       )}
       {activeModule === "configuracoes" && <AccessRequestsPanel />}
-      <CollapsibleVerticesDrawer><VertexTableEditor /></CollapsibleVerticesDrawer>
+      {activeModule !== "desenho" && <CollapsibleVerticesDrawer><VertexTableEditor /></CollapsibleVerticesDrawer>}
     </main>
   );
 }
