@@ -7,6 +7,7 @@ import { parseVerticesText } from "@/lib/io/read-txt-csv";
 import { buildVerticesDelimited, downloadTextFile } from "@/lib/io/write-txt-csv";
 import { buildPolygonDxf } from "@/lib/io/write-dxf";
 import { buildPolygonKml, buildSigRiDecimalPolygon } from "@/lib/io/write-kml-sigri";
+import { buildPolygonGeoJson } from "@/lib/io/write-geojson";
 
 export function IoTransferPanel() {
   const points = useProjectStore((s) => s.points);
@@ -76,6 +77,13 @@ export function IoTransferPanel() {
           className="cursor-pointer rounded border border-[#264653] bg-white px-2.5 py-1 font-semibold text-[#264653] hover:bg-[#e6eff2]"
         >
           Exportar KML
+        </button>
+        <button
+          type="button"
+          onClick={() => downloadTextFile("perimetro-mapeagrotools.geojson", buildPolygonGeoJson(list, utmZone), "application/geo+json;charset=utf-8")}
+          className="cursor-pointer rounded border border-[#264653] bg-white px-2.5 py-1 font-semibold text-[#264653] hover:bg-[#e6eff2]"
+        >
+          Exportar GeoJSON
         </button>
         <button
           type="button"
