@@ -4,6 +4,7 @@ import { useProjectStore } from "@/store";
 import { ProjectSyncBar } from "@/components/shell/ProjectSyncBar";
 import { ValidationSummary } from "@/features/sala-tecnica/ValidationSummary";
 import { TechnicalSheetPanel } from "@/features/sala-tecnica/TechnicalSheetPanel";
+import { GlebaSplitPanel } from "@/features/sala-tecnica/GlebaSplitPanel";
 import { PolygonCadCanvas } from "@/features/desenho/PolygonCadCanvas";
 import { VirtualVertexPanel } from "@/features/calculos/VirtualVertexPanel";
 import { ReconstituicaoPanel } from "@/features/reconstituicao/ReconstituicaoPanel";
@@ -41,7 +42,8 @@ export function WorkspaceView() {
       <ValidationSummary />
 
       {activeModule === "desenho" && <PolygonCadCanvas />}
-      {activeModule === "sala-tecnica" && <TechnicalSheetPanel />}
+      {activeModule === "sala-tecnica" && <GlebaSplitPanel />
+          <TechnicalSheetPanel />}
       {activeModule === "calculos" && <VirtualVertexPanel />}
       {activeModule === "reconstituicao" && <ReconstituicaoPanel />}
       {activeModule === "documentos" && (
@@ -59,4 +61,5 @@ export function WorkspaceView() {
     </main>
   );
 }
+
 
