@@ -32,6 +32,7 @@ export function PolygonCadCanvas() {
   const [showProps, setShowProps] = useState(true);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
+  const panDragRef = useRef<{ sx: number; sy: number; px: number; py: number } | null>(null);
   const [cursor, setCursor] = useState({ x: 778240, y: 7348285.62, z: 842.15 });
   const [measureA, setMeasureA] = useState<CoordPoint | null>(null);
   const [cmdLog, setCmdLog] = useState("Comando encerrado.");
@@ -105,7 +106,25 @@ export function PolygonCadCanvas() {
     return { x, y, z };
   };
 
+  const handleMouseDown = (e: MouseEvent<SVGSVGElement>) => {
+    if (e.button !== 1 && e.button !== 2) return;
+    e.preventDefault();
+    panDragRef.current = { sx: e.clientX, sy: e.clientY, px: pan.x, py: pan.y };
+  };
+
+  const handleMouseUp = () => {
+    panDragRef.current = null;
+  };
+
   const handleMove = (e: MouseEvent<SVGSVGElement>) => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    if (panDragRef.current) {
+      const dx = ((e.clientX - panDragRef.current.sx) / rect.width) * width;
+      const dy = ((e.clientY - panDragRef.current.sy) / rect.height) * height;
+      setPan({ x: panDragRef.current.px + dx, y: panDragRef.current.py + dy });
+      return;
+    }
     const rect = svgRef.current?.getBoundingClientRect();
     if (!rect) return;
     const sx = ((e.clientX - rect.left) / rect.width) * width;
@@ -242,7 +261,7 @@ export function PolygonCadCanvas() {
           </aside>
         )}
         <div className="relative flex-1 bg-white">
-          <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} onMouseMove={handleMove} onClick={handleCanvasClick} onWheel={handleWheel} className="block h-[430px] w-full cursor-crosshair bg-white select-none">
+          <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} onMouseDown={handleMouseDown} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp} onContextMenu={(e) => e.preventDefault()} onMouseMove={handleMove} onClick={handleCanvasClick} onWheel={handleWheel} className="block h-[430px] w-full cursor-crosshair bg-white select-none">
             {xTicks.map((gx) => {
               const { sx } = toScreen(gx, midY);
               return (
