@@ -86,22 +86,22 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setBusy(false);
   };
 
-  if (checking) return <div className="flex min-h-screen items-center justify-center bg-[#f1f5f3] font-mono text-xs text-[#1b4332]">Verificando sessão no Supabase...</div>;
+  if (checking) return <div className="flex min-h-screen items-center justify-center bg-[#EFF2F7] font-mono text-xs text-[#1b4332]">Verificando sessão no Supabase...</div>;
   if (authenticated) return <>{children}</>;
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f1f5f3] p-4 text-[#1b4332]">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#EFF2F7] p-4 text-[#1b4332]">
       <TopoContoursFrame />
       <form onSubmit={handleSignIn} className="relative z-10 flex w-full max-w-[330px] flex-col items-center">
         <img src="/logo-login.png" alt="Logo MapeagroTools" className="mb-5 h-24 w-24 rounded-full bg-[#111111] object-contain p-1" />
         <h1 className="mb-6 text-lg font-bold tracking-wider text-[#1b4332]">ACESSO DE USUÁRIO</h1>
-        <div className="mb-4 flex h-11 w-full items-center overflow-hidden rounded-full border-2 border-[#1b4332] bg-[#f1f5f3]/80">
+        <div className="mb-4 flex h-11 w-full items-center overflow-hidden rounded-full border-2 border-[#1b4332] bg-[#EFF2F7]/80">
           <span className="flex h-full w-11 shrink-0 items-center justify-center border-r-2 border-[#1b4332]">
             <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-[#1b4332]" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5.5 19c.6-3.2 3.2-5 6.5-5s5.9 1.8 6.5 5" /></svg>
           </span>
           <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Usuário (e-mail)" aria-label="Usuário" className="h-full flex-1 bg-transparent px-4 text-center text-sm text-[#1b4332] placeholder:text-[#3d5a4c] focus:outline-none" />
         </div>
-        <div className="mb-4 flex h-11 w-full items-center overflow-hidden rounded-full border-2 border-[#1b4332] bg-[#f1f5f3]/80">
+        <div className="mb-4 flex h-11 w-full items-center overflow-hidden rounded-full border-2 border-[#1b4332] bg-[#EFF2F7]/80">
           <span className="flex h-full w-11 shrink-0 items-center justify-center border-r-2 border-[#1b4332]">
             <svg viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-[#1b4332]" strokeWidth="1.8" aria-hidden="true"><rect x="6" y="10.5" width="12" height="9" rx="1.8" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></svg>
           </span>
@@ -114,7 +114,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         {msg && <p className="mb-4 w-full rounded-xl border border-[#1b4332]/25 bg-white/85 px-3 py-1.5 text-center font-mono text-[10.5px] text-[#1b4332]">{msg}</p>}
         <button type="submit" disabled={busy} className="mb-7 h-11 w-56 cursor-pointer rounded-full bg-[#2d6342] text-sm font-semibold text-white hover:bg-[#234f34] disabled:opacity-60">Entrar</button>
         <p className="mb-2 text-xs text-[#264637]">Ainda não tem conta?</p>
-        <button type="button" disabled={busy} onClick={handleSignUp} className="h-9 w-48 cursor-pointer rounded-full border border-[#1b4332] bg-[#f1f5f3]/75 text-xs font-medium text-[#1b4332] hover:bg-[#e3ece7] disabled:opacity-60">Criar conta</button>
+        <button type="button" disabled={busy} onClick={handleSignUp} className="h-9 w-48 cursor-pointer rounded-full border border-[#1b4332] bg-[#EFF2F7]/75 text-xs font-medium text-[#1b4332] hover:bg-[#e3ece7] disabled:opacity-60">Criar conta</button>
       </form>
     </div>
   );
