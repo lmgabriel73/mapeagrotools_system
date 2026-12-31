@@ -1,0 +1,28 @@
+﻿{
+  "$schema": "https://tauri.app",
+  "productName": "MapeagroTools",
+  "version": "0.1.0",
+  "identifier": "br.com.mapeagrotools.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:3000",
+    "frontendDist": "https://vercel.app"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "MapeagroTools — Engenharia e Agrimensura Rural",
+        "width": 1366,
+        "height": 820,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all"
+  }
+}
