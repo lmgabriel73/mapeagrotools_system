@@ -5,6 +5,7 @@ export interface PointsSlice {
   points: Record<string, CoordPoint>;
   upsertPoint: (point: CoordPoint) => void;
   updatePoint: (id: string, patch: Partial<Omit<CoordPoint, "id">>) => void;
+  removePoint: (id: string) => void;
   applyRtkDelta: (dx: number, dy: number, dz: number) => void;
 }
 
@@ -25,6 +26,12 @@ export const createPointsSlice: StateCreator<PointsSlice> = (set) => ({
         ? { points: { ...s.points, [id]: { ...s.points[id], ...patch } } }
         : s
     ),
+  removePoint: (id) =>
+    set((s) => {
+      const next = { ...s.points };
+      delete next[id];
+      return { points: next };
+    }),
   applyRtkDelta: (dx, dy, dz) =>
     set((s) => {
       const updated: Record<string, CoordPoint> = {};
