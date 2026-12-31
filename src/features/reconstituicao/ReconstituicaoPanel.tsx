@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useProjectStore } from "@/store";
 import type { CoordPoint } from "@/store/types";
 import { extractMemorialLegs, legsToReconstituicaoLines } from "@/lib/io/read-memorial";
+import { extractTextFromDocx } from "@/lib/io/read-docx";
 import { downloadTextFile } from "@/lib/io/write-txt-csv";
 import { computeTraverseClosure } from "@/features/reconstituicao/traverse.logic";
 
@@ -67,7 +68,8 @@ export function ReconstituicaoPanel() {
   const handleExtractMemorial = async (file?: File) => {
     if (!file) return;
     try {
-      const legs = extractMemorialLegs(await file.text());
+      const rawText = file.name.toLowerCase().endsWith(".docx") ? await extractTextFromDocx(file) : await file.text();
+      const legs = extractMemorialLegs(rawText);
       if (legs.length === 0) {
         setStatus(`Nenhum trecho de azimute/rumo e distância encontrado em ${file.name}.`);
         return;
@@ -115,7 +117,7 @@ export function ReconstituicaoPanel() {
           Gerar poligonal no projeto
         </button>
         <button type="button" onClick={() => memorialRef.current?.click()} className="cursor-pointer rounded border border-[#1e9e54] bg-[#e6f6ec] px-2.5 py-1 font-semibold text-[#136c39]">
-          Extrair de memorial (.txt)
+          Extrair de memorial (.txt/.docx)
         </button>
         <button type="button" onClick={handleDownload} className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]">
           Salvar .reconstituicao
@@ -123,10 +125,11 @@ export function ReconstituicaoPanel() {
         <button type="button" onClick={() => fileRef.current?.click()} className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]">
           Abrir .reconstituicao
         </button>
-        <input ref={memorialRef} type="file" accept=".txt,.md" onChange={(e) => handleExtractMemorial(e.target.files?.[0])} className="hidden" />
+        <input ref={memorialRef} type="file" accept=".txt,.md,.docx" onChange={(e) => handleExtractMemorial(e.target.files?.[0])} className="hidden" />
         <input ref={fileRef} type="file" accept=".reconstituicao,.json" onChange={(e) => handleOpen(e.target.files?.[0])} className="hidden" />
       </div>
       <div className="font-mono text-[10px] text-[#334155]">{status}</div>
     </div>
   );
 }
+
