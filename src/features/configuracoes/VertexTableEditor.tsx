@@ -1,8 +1,10 @@
 ﻿"use client";
 
+import { useState } from "react";
 import { useProjectStore } from "@/store";
 import { formatXY, formatZ } from "@/lib/geo/format";
 import { normalizePolygon } from "@/lib/geo/normalize-polygon";
+import { buildVerticesDelimited } from "@/lib/io/write-txt-csv";
 
 const METHODS = ["PG1", "PG6", "PG9", "PT7", "PT8", "PA1", "PA2"];
 
@@ -11,6 +13,7 @@ export function VertexTableEditor() {
   const upsertPoint = useProjectStore((s) => s.upsertPoint);
   const updatePoint = useProjectStore((s) => s.updatePoint);
   const removePoint = useProjectStore((s) => s.removePoint);
+  const [copiedMsg, setCopiedMsg] = useState("");
   const ordered = normalizePolygon(Object.values(points));
 
   const handleNum = (id: string, field: "x" | "y" | "z", raw: string) => {
@@ -32,20 +35,38 @@ export function VertexTableEditor() {
     });
   };
 
+  const handleCopyTable = async () => {
+    const tsv = buildVerticesDelimited(Object.values(points), "\t");
+    await navigator.clipboard.writeText(tsv);
+    setCopiedMsg(`${ordered.length} vértices copiados (4/3 dec.).`);
+  };
+
   return (
     <div className="space-y-2 overflow-x-auto">
-      <button
-        type="button"
-        onClick={handleAdd}
-        className="cursor-pointer rounded bg-[#1e9e54] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#178244]"
-      >
-        + Adicionar vértice
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={handleAdd}
+          className="cursor-pointer rounded bg-[#1e9e54] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#178244]"
+        >
+          + Adicionar vértice
+        </button>
+        <button
+          type="button"
+          onClick={handleCopyTable}
+          className="cursor-pointer rounded border border-[#264653] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#264653] hover:bg-[#e6eff2]"
+        >
+          Copiar tabela (TSV)
+        </button>
+        {copiedMsg && (
+          <span className="font-mono text-[10px] text-[#475569]">{copiedMsg}</span>
+        )}
+      </div>
 
       <table className="w-full max-w-4xl border-collapse font-mono text-[11px]">
         <thead>
           <tr className="border-b border-[#d7dde3] bg-[#f1f5f8] text-left">
-            <th className="p-1.5">Vértice</th>
+            <th className="p-1.5"># / Vértice</th>
             <th className="p-1.5">X (E)</th>
             <th className="p-1.5">Y (N)</th>
             <th className="p-1.5">Z (h)</th>
@@ -57,8 +78,14 @@ export function VertexTableEditor() {
         <tbody>
           {ordered.map((pt, i) => (
             <tr key={pt.id} className="border-b border-[#e6ebef]">
-              <td className="p-1.5 font-semibold whitespace-nowrap">
-                {i + 1}. {pt.code}
+              <td className="p-1 whitespace-nowrap">
+                <span className="mr-1 font-semibold">{i + 1}.</span>
+                <input
+                  type="text"
+                  value={pt.code}
+                  onChange={(e) => updatePoint(pt.id, { code: e.target.value })}
+                  className="w-32 rounded border border-[#d7dde3] px-1.5 py-0.5 font-semibold"
+                />
               </td>
               <td className="p-1">
                 <input
