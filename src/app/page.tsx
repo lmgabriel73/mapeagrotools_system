@@ -1,5 +1,6 @@
-import { AuthGate } from "@/components/shell/AuthGate";
 "use client";
+
+import { AuthGate } from "@/components/shell/AuthGate";
 
 import { Topbar } from "@/components/shell/Topbar";
 import { Ribbon } from "@/components/shell/Ribbon";
