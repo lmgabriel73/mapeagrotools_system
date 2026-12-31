@@ -8,6 +8,7 @@ import { parseGeoflux, serializeGeoflux } from "@/lib/io/geoflux";
 import { downloadTextFile } from "@/lib/io/write-txt-csv";
 import {
   createOrSaveProject,
+  deleteProjectById,
   listSavedProjects,
   loadProjectById,
   type SavedProjectMeta,
@@ -69,6 +70,20 @@ export function ProjectSyncBar() {
       setStatus(`Carregado: ${loaded.name} (${loaded.utmZone})`);
     } catch (err) {
       setStatus(formatErr(err, "Erro ao carregar"));
+    }
+  };
+
+  const handleDeleteCurrent = async () => {
+    if (!projectId) return;
+    if (!window.confirm(`Excluir "${name}" (${projectId.slice(0, 8)}) do Supabase?`)) return;
+    try {
+      setStatus("Excluindo...");
+      await deleteProjectById(projectId);
+      setProjectId(null);
+      await refreshList();
+      setStatus("Projeto excluído do Supabase");
+    } catch (err) {
+      setStatus(formatErr(err, "Erro ao excluir"));
     }
   };
 
@@ -158,6 +173,15 @@ export function ProjectSyncBar() {
             </option>
           ))}
         </select>
+      )}
+      {projectId && (
+        <button
+          type="button"
+          onClick={handleDeleteCurrent}
+          className="cursor-pointer rounded border border-[#fecaca] bg-[#fef2f2] px-2 py-0.5 font-medium text-[#b91c1c] hover:bg-[#fee2e2]"
+        >
+          Excluir salvo
+        </button>
       )}
       <button
         type="button"

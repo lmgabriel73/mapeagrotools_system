@@ -140,6 +140,12 @@ export async function loadProjectById(projectId: string): Promise<{
   return { id: String(proj.id), name: String(proj.name), utmZone: toValidZone(proj.utm_zone), points: map };
 }
 
+export async function deleteProjectById(projectId: string): Promise<void> {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.from("projects").delete().eq("id", projectId);
+  if (error) throw error;
+}
+
 export async function loadLatestProject() {
   const list = await listSavedProjects();
   return list[0] ? loadProjectById(list[0].id) : null;
