@@ -7,6 +7,7 @@ import { ValidationSummary } from "@/features/sala-tecnica/ValidationSummary";
 import { TechnicalSheetPanel } from "@/features/sala-tecnica/TechnicalSheetPanel";
 import { GlebaSplitPanel } from "@/features/sala-tecnica/GlebaSplitPanel";
 import { SegmentsTablePanel } from "@/features/sala-tecnica/SegmentsTablePanel";
+import { CadSideToolbar } from "@/features/desenho/CadSideToolbar";
 import { PolygonCadCanvas } from "@/features/desenho/PolygonCadCanvas";
 import { VirtualVertexPanel } from "@/features/calculos/VirtualVertexPanel";
 import { ReconstituicaoPanel } from "@/features/reconstituicao/ReconstituicaoPanel";
@@ -46,7 +47,7 @@ export function WorkspaceView() {
       <ProjectSyncBar />
       <ValidationSummary />
 
-      {activeModule === "desenho" && <PolygonCadCanvas />}
+      {activeModule === "desenho" && (<><CadSideToolbar /><PolygonCadCanvas /></>)}
       {activeModule === "sala-tecnica" && (
         <>
           <GlebaSplitPanel />
