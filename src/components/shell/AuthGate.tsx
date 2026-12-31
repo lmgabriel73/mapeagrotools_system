@@ -65,16 +65,6 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setBusy(false);
   };
 
-  const handleSignUp = async () => {
-    const clean = email.trim();
-    if (!clean || !password) return setMsg("Preencha e-mail e senha para criar sua conta.");
-    saveEmail(clean);
-    setBusy(true);
-    setMsg("Criando conta...");
-    const { error } = await getSupabaseClient().auth.signUp({ email: clean, password });
-    setMsg(error ? error.message : "Conta criada. Confirme seu e-mail (se exigido) e clique em Entrar.");
-    setBusy(false);
-  };
 
   const handleReset = async () => {
     const clean = email.trim();
@@ -113,8 +103,6 @@ export function AuthGate({ children }: { children: ReactNode }) {
         </div>
         {msg && <p className="mb-4 w-full rounded-xl border border-[#1b4332]/25 bg-white/85 px-3 py-1.5 text-center font-mono text-[10.5px] text-[#1b4332]">{msg}</p>}
         <button type="submit" disabled={busy} className="mb-7 h-11 w-56 cursor-pointer rounded-full bg-[#2d6342] text-sm font-semibold text-white hover:bg-[#234f34] disabled:opacity-60">Entrar</button>
-        <p className="mb-2 text-xs text-[#264637]">Ainda não tem conta?</p>
-        <button type="button" disabled={busy} onClick={handleSignUp} className="h-9 w-48 cursor-pointer rounded-full border border-[#1b4332] bg-[#EFF2F7]/75 text-xs font-medium text-[#1b4332] hover:bg-[#e3ece7] disabled:opacity-60">Criar conta</button>
       </form>
     </div>
   );
