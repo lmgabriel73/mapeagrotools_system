@@ -7,6 +7,7 @@ export interface SegmentMetric {
   to: string;
   distanceM: number;
   azimuthDeg: number;
+  bearing: string;
   deltaZ: number;
   confrontante: string;
 }
@@ -24,6 +25,17 @@ export function formatDms(deg: number): string {
   return `${String(d).padStart(3, "0")}°${String(m).padStart(2, "0")}'${s.toFixed(2).padStart(5, "0")}"`;
 }
 
+export function azimuthToBearing(azDeg: number): string {
+  const az = ((azDeg % 360) + 360) % 360;
+  if (az < 90) return `${formatDms(az)} NE`;
+  if (az === 90) return `090°00'00.00" E`;
+  if (az < 180) return `${formatDms(180 - az)} SE`;
+  if (az === 180) return `000°00'00.00" S`;
+  if (az < 270) return `${formatDms(az - 180)} SW`;
+  if (az === 270) return `090°00'00.00" W`;
+  return `${formatDms(360 - az)} NW`;
+}
+
 export function computePolygonMetrics(points: CoordPoint[]) {
   const ordered = normalizePolygon(points);
   if (ordered.length < 3) {
@@ -39,12 +51,14 @@ export function computePolygonMetrics(points: CoordPoint[]) {
     const b = ordered[(i + 1) % ordered.length];
     twiceArea += a.x * b.y - b.x * a.y;
     const distanceM = Math.hypot(b.x - a.x, b.y - a.y);
+    const az = azimuthDegrees(a, b);
     perimeterM += distanceM;
     segments.push({
       from: `${a.code} (${formatXY(a.x)}, ${formatXY(a.y)}, ${formatZ(a.z)})`,
       to: b.code,
       distanceM,
-      azimuthDeg: azimuthDegrees(a, b),
+      azimuthDeg: az,
+      bearing: azimuthToBearing(az),
       deltaZ: b.z - a.z,
       confrontante: a.confrontante?.trim() || "",
     });

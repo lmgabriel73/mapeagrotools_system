@@ -15,7 +15,7 @@ export function SegmentsTablePanel() {
   }
 
   const buildTsv = () => {
-    const header = ["LADO", "DE", "PARA", "AZIMUTE", "DISTANCIA_M", "DELTA_Z_M", "CONFRONTANTE"].join("\t");
+    const header = ["LADO", "DE", "PARA", "AZIMUTE", "RUMO", "DISTANCIA_M", "DELTA_Z_M", "CONFRONTANTE"].join("\t");
     const rows = ordered.map((pt, i) => {
       const seg = segments[i];
       return [
@@ -23,6 +23,7 @@ export function SegmentsTablePanel() {
         pt.code,
         seg.to,
         formatDms(seg.azimuthDeg),
+        seg.bearing,
         formatXY(seg.distanceM),
         formatZ(seg.deltaZ),
         seg.confrontante,
@@ -70,6 +71,7 @@ export function SegmentsTablePanel() {
             <th className="p-1.5">De</th>
             <th className="p-1.5">Para</th>
             <th className="p-1.5">Azimute</th>
+            <th className="p-1.5">Rumo</th>
             <th className="p-1.5">Distância (m)</th>
             <th className="p-1.5">ΔZ (m)</th>
             <th className="p-1.5">Confrontante</th>
@@ -84,6 +86,7 @@ export function SegmentsTablePanel() {
                 <td className="p-1.5 font-semibold">{pt.code}</td>
                 <td className="p-1.5">{seg.to}</td>
                 <td className="p-1.5">{formatDms(seg.azimuthDeg)}</td>
+                <td className="p-1.5">{seg.bearing}</td>
                 <td className="p-1.5">{formatXY(seg.distanceM)}</td>
                 <td className="p-1.5">{formatZ(seg.deltaZ)}</td>
                 <td className="p-1.5 font-sans">{seg.confrontante || "-"}</td>
