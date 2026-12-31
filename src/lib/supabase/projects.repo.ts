@@ -38,21 +38,44 @@ export async function createOrSaveProject(
   }
 
   const ordered = normalizePolygon(points);
-  const rows = ordered.map((pt) => ({
-    project_id: projectId,
-    id: pt.id,
-    code: pt.code,
-    x: Number(pt.x.toFixed(4)),
-    y: Number(pt.y.toFixed(4)),
-    z: Number(pt.z.toFixed(3)),
-    method: pt.method ?? null,
-    confrontante: pt.confrontante ?? null,
-  }));
+  const keepIds = new Set(ordered.map((pt) => pt.id));
 
-  const { error: upsertErr } = await supabase
+  const { data: existingVerts, error: selErr } = await supabase
     .from("vertices")
-    .upsert(rows, { onConflict: "project_id,id" });
-  if (upsertErr) throw upsertErr;
+    .select("id")
+    .eq("project_id", projectId);
+  if (selErr) throw selErr;
+
+  const removedIds = (existingVerts ?? [])
+    .map((v) => String(v.id))
+    .filter((id) => !keepIds.has(id));
+
+  if (removedIds.length > 0) {
+    const { error: delErr } = await supabase
+      .from("vertices")
+      .delete()
+      .eq("project_id", projectId)
+      .in("id", removedIds);
+    if (delErr) throw delErr;
+  }
+
+  if (ordered.length > 0) {
+    const rows = ordered.map((pt) => ({
+      project_id: projectId,
+      id: pt.id,
+      code: pt.code,
+      x: Number(pt.x.toFixed(4)),
+      y: Number(pt.y.toFixed(4)),
+      z: Number(pt.z.toFixed(3)),
+      method: pt.method ?? null,
+      confrontante: pt.confrontante ?? null,
+    }));
+
+    const { error: upsertErr } = await supabase
+      .from("vertices")
+      .upsert(rows, { onConflict: "project_id,id" });
+    if (upsertErr) throw upsertErr;
+  }
 
   return projectId;
 }
