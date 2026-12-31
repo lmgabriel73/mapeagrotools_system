@@ -3,6 +3,12 @@ import type { CoordPoint } from "@/store/types";
 import { normalizePolygon } from "@/lib/geo/normalize-polygon";
 import { BRAZIL_UTM_ZONES, type BrazilUtmZone } from "@/lib/geo/utm-to-latlon";
 
+export interface SavedProjectMeta {
+  id: string;
+  name: string;
+  utmZone: BrazilUtmZone;
+}
+
 export function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -10,6 +16,10 @@ export function getSupabaseClient() {
     throw new Error("Defina NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY no .env.local");
   }
   return createClient(url, key);
+}
+
+function toValidZone(raw: unknown): BrazilUtmZone {
+  return BRAZIL_UTM_ZONES.includes(raw as BrazilUtmZone) ? (raw as BrazilUtmZone) : "22S";
 }
 
 export async function createOrSaveProject(
@@ -80,7 +90,21 @@ export async function createOrSaveProject(
   return projectId;
 }
 
-export async function loadLatestProject(): Promise<{
+export async function listSavedProjects(): Promise<SavedProjectMeta[]> {
+  const supabase = getSupabaseClient();
+  const { data, error } = await supabase
+    .from("projects")
+    .select("id, name, utm_zone")
+    .order("updated_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((p) => ({
+    id: String(p.id),
+    name: String(p.name),
+    utmZone: toValidZone(p.utm_zone),
+  }));
+}
+
+export async function loadProjectById(projectId: string): Promise<{
   id: string;
   name: string;
   utmZone: BrazilUtmZone;
@@ -90,8 +114,7 @@ export async function loadLatestProject(): Promise<{
   const { data: proj, error: pErr } = await supabase
     .from("projects")
     .select("id, name, utm_zone")
-    .order("updated_at", { ascending: false })
-    .limit(1)
+    .eq("id", projectId)
     .maybeSingle();
   if (pErr) throw pErr;
   if (!proj) return null;
@@ -101,10 +124,6 @@ export async function loadLatestProject(): Promise<{
     .select("id, code, x, y, z, method, confrontante")
     .eq("project_id", proj.id);
   if (vErr) throw vErr;
-
-  const validZone = BRAZIL_UTM_ZONES.includes(proj.utm_zone as BrazilUtmZone)
-    ? (proj.utm_zone as BrazilUtmZone)
-    : "22S";
 
   const map: Record<string, CoordPoint> = {};
   for (const v of verts ?? []) {
@@ -118,5 +137,10 @@ export async function loadLatestProject(): Promise<{
       confrontante: v.confrontante ?? undefined,
     };
   }
-  return { id: proj.id as string, name: proj.name as string, utmZone: validZone, points: map };
+  return { id: String(proj.id), name: String(proj.name), utmZone: toValidZone(proj.utm_zone), points: map };
+}
+
+export async function loadLatestProject() {
+  const list = await listSavedProjects();
+  return list[0] ? loadProjectById(list[0].id) : null;
 }
