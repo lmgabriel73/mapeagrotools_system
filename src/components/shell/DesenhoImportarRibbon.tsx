@@ -135,7 +135,7 @@ export function DesenhoImportarRibbon({ mode }: { mode: "desenho" | "importar" }
           </div>
           <div className="flex flex-col justify-center gap-1 border-r border-[#d5dde5] px-2">
             {["Copiar Original", "Colar Original"].map((lbl) => (
-              <button key={lbl} type="button" onClick={() => setActiveTool(lbl); const m: Record<string, CadActionType> = { Salvar: "salvar", "Salvar como": "salvar-como", "Copiar Original": "copiar-original", "Colar Original": "colar-original" }; if (m[lbl]) dispatchCadAction(m[lbl]);} className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white">
+              <button key={lbl} type="button" onClick={() => { setActiveTool(lbl); const m: Record<string, CadActionType> = { Salvar: "salvar", "Salvar como": "salvar-como", "Copiar Original": "copiar-original", "Colar Original": "colar-original" }; if (m[lbl]) dispatchCadAction(m[lbl]); }} className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white">
                 <RibbonIcon name={lbl} className="h-3.5 w-3.5" />
                 <span>{lbl}</span>
               </button>
@@ -157,7 +157,7 @@ export function DesenhoImportarRibbon({ mode }: { mode: "desenho" | "importar" }
           </button>
           <div className="grid grid-cols-3 gap-x-2 gap-y-0.5 border-r border-[#d5dde5] px-2">
             {["Offset", "Círculo", "Medida", "Linha", "Arco", "+ Point", "Polilinha", "Retângulo", "Join"].map((t) => (
-              <button key={t} type="button" onClick={() => setActiveTool(t); const map: Record<string, CadActionType> = { Offset: "offset", "Retângulo": "retangulo", "Círculo": "circulo", Join: "join", Texto: "texto", Hachura: "hachura", Imagem: "imagem", "Cortar imagem": "cortar-imagem", Zoom: "zoom-ext", Regen: "regen", Salvar: "salvar", "Salvar como": "salvar-como", "Copiar Original": "copiar-original", "Colar Original": "colar-original" }; if (map[t]) dispatchCadAction(map[t]);} className={`flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white ${activeTool === t ? "bg-[#e6f6ec] font-semibold text-[#136c39]" : ""}`}>
+              <button key={t} type="button" onClick={() => { setActiveTool(t); const map: Record<string, CadActionType> = { Offset: "offset", "Retângulo": "retangulo", "Círculo": "circulo", Join: "join", Texto: "texto", Hachura: "hachura", Imagem: "imagem", "Cortar imagem": "cortar-imagem", Zoom: "zoom-ext", Regen: "regen", Salvar: "salvar", "Salvar como": "salvar-como", "Copiar Original": "copiar-original", "Colar Original": "colar-original" }; if (map[t]) dispatchCadAction(map[t]); }} className={`flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white ${activeTool === t ? "bg-[#e6f6ec] font-semibold text-[#136c39]" : ""}`}>
                 <RibbonIcon name={t} className="h-3.5 w-3.5" />
                 <span>{t.replace(/^\+\s*/, "")}</span>
               </button>
@@ -169,13 +169,13 @@ export function DesenhoImportarRibbon({ mode }: { mode: "desenho" | "importar" }
           </button>
           <div className="flex flex-col justify-between border-r border-[#d5dde5] pr-2">
             {["Cortar imagem", "Hachura", "Imagem"].map((t) => (
-              <button key={t} type="button" onClick={() => setActiveTool(t); const map: Record<string, CadActionType> = { Offset: "offset", "Retângulo": "retangulo", "Círculo": "circulo", Join: "join", Texto: "texto", Hachura: "hachura", Imagem: "imagem", "Cortar imagem": "cortar-imagem", Zoom: "zoom-ext", Regen: "regen", Salvar: "salvar", "Salvar como": "salvar-como", "Copiar Original": "copiar-original", "Colar Original": "colar-original" }; if (map[t]) dispatchCadAction(map[t]);} className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white">
+              <button key={t} type="button" onClick={() => { setActiveTool(t); const map: Record<string, CadActionType> = { Offset: "offset", "Retângulo": "retangulo", "Círculo": "circulo", Join: "join", Texto: "texto", Hachura: "hachura", Imagem: "imagem", "Cortar imagem": "cortar-imagem", Zoom: "zoom-ext", Regen: "regen", Salvar: "salvar", "Salvar como": "salvar-como", "Copiar Original": "copiar-original", "Colar Original": "colar-original" }; if (map[t]) dispatchCadAction(map[t]); }} className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white">
                 <RibbonIcon name={t} className="h-3.5 w-3.5" />
                 <span>{t}</span>
               </button>
             ))}
           </div>
-          <button type="button" onClick={() => setOsnapOn((v) => !v); dispatchCadAction("osnap-toggle")} className={`flex h-[58px] w-14 cursor-pointer flex-col items-center justify-center rounded font-semibold ${osnapOn ? "bg-[#1e9e54] text-white" : "border border-[#cbd5e1] bg-white text-[#475569]"}`}>
+          <button type="button" onClick={() => { setOsnapOn((v) => !v); dispatchCadAction("osnap-toggle"); }} className={`flex h-[58px] w-14 cursor-pointer flex-col items-center justify-center rounded font-semibold ${osnapOn ? "bg-[#1e9e54] text-white" : "border border-[#cbd5e1] bg-white text-[#475569]"}`}>
             <RibbonIcon name="OSNAP" className="h-5 w-5" />
             <span className="mt-1">OSNAP</span>
           </button>
