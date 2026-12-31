@@ -7,43 +7,12 @@ const REMEMBER_KEY = "mapeagrotools_remember_email";
 
 function TopoContoursFrame() {
   return (
-    <svg
-      viewBox="0 0 580 640"
+    <img
+      src="/login-topo-bg.png"
+      alt=""
       aria-hidden="true"
-      className="pointer-events-none fixed top-1/2 left-1/2 h-[640px] w-[580px] max-w-full -translate-x-1/2 -translate-y-1/2"
-      style={{
-        WebkitMaskImage:
-          "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
-        maskImage:
-          "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
-      }}
-      fill="none"
-    >
-      <g stroke="#1b4332" strokeOpacity="0.13" strokeWidth="1.25">
-        <path d="M52 -10 C 66 42, 74 92, 48 138 C 30 168, 70 185, 118 205 C 142 215, 146 238, 125 256 C 92 282, 42 268, 12 246" />
-        <path d="M84 -10 C 98 35, 102 80, 82 118 C 68 144, 98 162, 134 176" />
-        <path d="M114 -10 C 122 25, 124 62, 112 92" />
-        <path d="M12 146 C 48 158, 92 182, 98 214 C 103 238, 72 246, 40 232 C 18 222, 8 198, 12 146 Z" />
-        <path d="M12 318 C 58 308, 114 316, 132 332 C 144 342, 128 354, 92 356 C 54 358, 22 372, 12 396" />
-        <path d="M12 358 C 52 368, 86 392, 118 424 C 132 438, 134 452, 116 456 C 84 462, 44 446, 12 432" />
-        <path d="M12 462 C 58 466, 104 480, 126 508 C 140 526, 122 558, 108 592 C 100 612, 88 628, 74 650" />
-        <path d="M12 496 C 48 502, 82 518, 92 546 C 100 568, 84 598, 52 612 C 26 624, 12 608, 12 572" />
-        <path d="M24 532 C 42 522, 62 534, 62 558 C 62 580, 44 592, 26 584 C 14 578, 14 538, 24 532 Z" />
-
-        <path d="M462 -10 C 446 34, 438 72, 456 102 C 472 128, 518 122, 568 104" />
-        <path d="M494 -10 C 480 28, 474 58, 488 78 C 500 94, 534 88, 568 74" />
-        <path d="M528 -10 C 518 18, 516 40, 528 50 C 538 58, 554 52, 568 44" />
-        <path d="M438 158 C 474 146, 524 152, 568 176" />
-        <path d="M436 186 C 474 178, 522 192, 568 228" />
-        <path d="M438 268 C 462 232, 512 224, 548 256 C 574 280, 574 328, 542 344 C 508 360, 464 334, 442 298 C 434 285, 433 276, 438 268 Z" />
-        <path d="M466 276 C 482 254, 514 252, 532 274 C 546 290, 542 316, 524 322 C 504 328, 478 310, 468 292 C 464 285, 464 280, 466 276 Z" />
-        <path d="M438 368 C 476 382, 524 388, 568 380" />
-        <path d="M442 444 C 482 414, 532 406, 568 424" />
-        <path d="M466 516 C 488 468, 532 448, 568 472" />
-        <path d="M484 650 C 472 598, 482 528, 516 502 C 538 486, 558 496, 568 518" />
-        <path d="M518 650 C 508 608, 516 556, 542 538 C 554 530, 562 534, 568 544" />
-      </g>
-    </svg>
+      className="pointer-events-none fixed top-1/2 left-1/2 h-[640px] w-[580px] max-w-full -translate-x-1/2 -translate-y-1/2 object-contain select-none"
+    />
   );
 }
 
