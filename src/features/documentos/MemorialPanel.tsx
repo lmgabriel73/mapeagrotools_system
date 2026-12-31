@@ -12,6 +12,7 @@ export function MemorialPanel() {
   const cadastro = useProjectStore((s) => s.cadastro);
   const updateCadastro = useProjectStore((s) => s.updateCadastro);
   const [sheetName, setSheetName] = useState("perimetro_1");
+  const [copiedMsg, setCopiedMsg] = useState("");
   const list = Object.values(points);
   const { ordered, areaM2, areaHa, perimeterM, segments } = computePolygonMetrics(list);
 
@@ -62,6 +63,21 @@ export function MemorialPanel() {
 
   const preview = buildMemorial();
 
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(preview);
+      setCopiedMsg("Memorial copiado.");
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = preview;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      setCopiedMsg("Memorial copiado.");
+    }
+  };
+
   return (
     <div className="mb-3 space-y-2 rounded border border-[#cfd8e3] bg-[#f4f7fa] p-3 text-[11px]">
       <div className="flex flex-wrap items-end gap-2">
@@ -95,7 +111,14 @@ export function MemorialPanel() {
         </label>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="cursor-pointer rounded border border-[#1e9e54] bg-white px-2.5 py-1 font-semibold text-[#136c39] hover:bg-[#e6f6ec]"
+        >
+          Copiar memorial
+        </button>
         <button
           type="button"
           onClick={() => downloadTextFile("memorial-descritivo.txt", preview)}
@@ -123,6 +146,9 @@ export function MemorialPanel() {
         >
           Baixar XML ODS ({sheetName || "perimetro_1"})
         </button>
+        {copiedMsg && (
+          <span className="font-mono text-[10px] text-[#475569]">{copiedMsg}</span>
+        )}
       </div>
       <textarea
         readOnly

@@ -11,6 +11,7 @@ export function AnuenciaPanel() {
   const cadastro = useProjectStore((s) => s.cadastro);
   const utmZone = useProjectStore((s) => s.utmZone);
   const [selected, setSelected] = useState("");
+  const [copiedMsg, setCopiedMsg] = useState("");
 
   const { ordered, segments } = computePolygonMetrics(Object.values(points));
   const confrontantes = Array.from(
@@ -53,13 +54,31 @@ export function AnuenciaPanel() {
 
   const preview = buildTermo();
 
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(preview);
+      setCopiedMsg("Termo copiado.");
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = preview;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      setCopiedMsg("Termo copiado.");
+    }
+  };
+
   return (
     <div className="mb-3 space-y-2 rounded border border-[#cfd8e3] bg-[#f4f7fa] p-3 text-[11px]">
       <div className="flex flex-wrap items-center gap-2">
         <strong className="text-[#1f2933]">Termo de Anuência:</strong>
         <select
           value={activeConf}
-          onChange={(e) => setSelected(e.target.value)}
+          onChange={(e) => {
+            setSelected(e.target.value);
+            setCopiedMsg("");
+          }}
           className="rounded border border-[#cbd5e1] bg-white px-2 py-0.5"
         >
           {confrontantes.length === 0 && <option value="">Sem confrontantes</option>}
@@ -71,6 +90,13 @@ export function AnuenciaPanel() {
         </select>
         <button
           type="button"
+          onClick={handleCopy}
+          className="cursor-pointer rounded border border-[#264653] bg-white px-2.5 py-1 font-semibold text-[#264653] hover:bg-[#e6eff2]"
+        >
+          Copiar termo
+        </button>
+        <button
+          type="button"
           onClick={() => {
             const slug = activeConf.toLowerCase().replace(/[^a-z0-9]+/gi, "-") || "confrontante";
             downloadTextFile(`termo-anuencia-${slug}.txt`, preview);
@@ -79,6 +105,9 @@ export function AnuenciaPanel() {
         >
           Baixar termo (.txt)
         </button>
+        {copiedMsg && (
+          <span className="font-mono text-[10px] text-[#475569]">{copiedMsg}</span>
+        )}
       </div>
       <textarea
         readOnly
