@@ -3,9 +3,9 @@
 import { useRef, useState } from "react";
 import { useProjectStore } from "@/store";
 import type { CoordPoint } from "@/store/types";
-import { parseAngleOrBearingToAzimuth } from "@/lib/geo/bearing";
 import { extractMemorialLegs, legsToReconstituicaoLines } from "@/lib/io/read-memorial";
 import { downloadTextFile } from "@/lib/io/write-txt-csv";
+import { computeTraverseClosure } from "@/features/reconstituicao/traverse.logic";
 
 const DEFAULT_LEGS = [
   "90°00'00\" NE;150.0000;Matr. 14.210",
@@ -25,63 +25,13 @@ export function ReconstituicaoPanel() {
     "Informe azimute ou rumo (NE/SE/SW/NW/SO/NO);distância (m);confrontante."
   );
 
-  const computeTraverse = () => {
-    const x0 = Number(startX.replace(",", ".")) || 0;
-    const y0 = Number(startY.replace(",", ".")) || 0;
-    const z0 = Number(startZ.replace(",", ".")) || 0;
-    let x = x0;
-    let y = y0;
-    let totalDist = 0;
-
-    const pts: CoordPoint[] = [
-      { id: "rec-1", code: "REC-M-0001", x, y, z: z0, method: "PG9" },
-    ];
-
-    const lines = legsText
-      .split(/\r?\n/)
-      .map((l) => l.trim())
-      .filter(Boolean);
-
-    lines.forEach((line, i) => {
-      const [angRaw, distRaw, conf] = line.split(/[;\t,]/).map((c) => c.trim());
-      const az = parseAngleOrBearingToAzimuth(angRaw ?? "");
-      const dist = Number((distRaw ?? "").replace(",", "."));
-      if (az === null || !Number.isFinite(dist) || dist <= 0) return;
-
-      pts[pts.length - 1].confrontante = conf || undefined;
-      const rad = (az * Math.PI) / 180;
-      x += Math.sin(rad) * dist;
-      y += Math.cos(rad) * dist;
-      totalDist += dist;
-
-      const seq = String(i + 2).padStart(4, "0");
-      pts.push({
-        id: `rec-${i + 2}`,
-        code: `REC-P-${seq}`,
-        x: Number(x.toFixed(4)),
-        y: Number(y.toFixed(4)),
-        z: Number(z0.toFixed(3)),
-        method: "PG9",
-      });
-    });
-
-    const dE = x - x0;
-    const dN = y - y0;
-    const linearErr = Math.hypot(dE, dN);
-    const ratio = linearErr > 1e-6 ? `1:${Math.round(totalDist / linearErr)}` : "Exato (0)";
-
-    return { pts, totalDist, dE, dN, linearErr, ratio };
-  };
-
-  const closure = computeTraverse();
+  const closure = computeTraverseClosure(startX, startY, startZ, legsText);
 
   const handleApply = () => {
     const map: Record<string, CoordPoint> = {};
     for (const pt of closure.pts) map[pt.id] = pt;
     useProjectStore.setState({ points: map });
-    setStatus(
-      `${closure.pts.length} vértices reconstituídos e enviados ao estado compartilhado.`
-    );
+    setStatus(`${closure.pts.length} vértices reconstituídos e enviados ao estado compartilhado.`);
   };
 
   const handleDownload = () => {
@@ -102,15 +52,9 @@ export function ReconstituicaoPanel() {
         startZ?: string | number;
         legs?: string[];
       };
-      if (data.startX !== undefined) {
-        setStartX(Number(String(data.startX).replace(",", ".")).toFixed(4));
-      }
-      if (data.startY !== undefined) {
-        setStartY(Number(String(data.startY).replace(",", ".")).toFixed(4));
-      }
-      if (data.startZ !== undefined) {
-        setStartZ(Number(String(data.startZ).replace(",", ".")).toFixed(3));
-      }
+      if (data.startX !== undefined) setStartX(Number(String(data.startX).replace(",", ".")).toFixed(4));
+      if (data.startY !== undefined) setStartY(Number(String(data.startY).replace(",", ".")).toFixed(4));
+      if (data.startZ !== undefined) setStartZ(Number(String(data.startZ).replace(",", ".")).toFixed(3));
       if (Array.isArray(data.legs)) setLegsText(data.legs.join("\n"));
       setStatus(`Arquivo carregado: ${file.name}.`);
     } catch {
@@ -167,48 +111,20 @@ export function ReconstituicaoPanel() {
         <span>Precisão: <strong>{closure.ratio}</strong></span>
       </div>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={handleApply}
-          className="cursor-pointer rounded bg-[#264653] px-3 py-1 font-semibold text-white hover:bg-[#1d3540]"
-        >
+        <button type="button" onClick={handleApply} className="cursor-pointer rounded bg-[#264653] px-3 py-1 font-semibold text-white hover:bg-[#1d3540]">
           Gerar poligonal no projeto
         </button>
-        <button
-          type="button"
-          onClick={() => memorialRef.current?.click()}
-          className="cursor-pointer rounded border border-[#1e9e54] bg-[#e6f6ec] px-2.5 py-1 font-semibold text-[#136c39]"
-        >
+        <button type="button" onClick={() => memorialRef.current?.click()} className="cursor-pointer rounded border border-[#1e9e54] bg-[#e6f6ec] px-2.5 py-1 font-semibold text-[#136c39]">
           Extrair de memorial (.txt)
         </button>
-        <button
-          type="button"
-          onClick={handleDownload}
-          className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]"
-        >
+        <button type="button" onClick={handleDownload} className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]">
           Salvar .reconstituicao
         </button>
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]"
-        >
+        <button type="button" onClick={() => fileRef.current?.click()} className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]">
           Abrir .reconstituicao
         </button>
-        <input
-          ref={memorialRef}
-          type="file"
-          accept=".txt,.md"
-          onChange={(e) => handleExtractMemorial(e.target.files?.[0])}
-          className="hidden"
-        />
-        <input
-          ref={fileRef}
-          type="file"
-          accept=".reconstituicao,.json"
-          onChange={(e) => handleOpen(e.target.files?.[0])}
-          className="hidden"
-        />
+        <input ref={memorialRef} type="file" accept=".txt,.md" onChange={(e) => handleExtractMemorial(e.target.files?.[0])} className="hidden" />
+        <input ref={fileRef} type="file" accept=".reconstituicao,.json" onChange={(e) => handleOpen(e.target.files?.[0])} className="hidden" />
       </div>
       <div className="font-mono text-[10px] text-[#334155]">{status}</div>
     </div>
