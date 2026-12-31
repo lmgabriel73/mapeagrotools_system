@@ -12,6 +12,12 @@ function TopoContoursFrame() {
       alt=""
       aria-hidden="true"
       className="pointer-events-none fixed top-1/2 left-1/2 h-[640px] w-[580px] max-w-full -translate-x-1/2 -translate-y-1/2 object-contain select-none"
+      style={{
+        WebkitMaskImage:
+          "radial-gradient(ellipse 68% 72% at 50% 50%, black 48%, transparent 100%)",
+        maskImage:
+          "radial-gradient(ellipse 68% 72% at 50% 50%, black 48%, transparent 100%)",
+      }}
     />
   );
 }
