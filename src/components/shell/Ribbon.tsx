@@ -35,9 +35,6 @@ export function Ribbon() {
                 const selected =
                   activeTool === tool.label ||
                   activeTool.startsWith(`${tool.label} > `);
-                if (activeModule === "desenho" || activeModule === "importar") {
-    return <DesenhoImportarRibbon mode={activeModule} />;
-  }
 
   return (
                   <button
@@ -73,9 +70,6 @@ export function Ribbon() {
           {activeEntry.subitems?.map((sub) => {
             const fullKey = `${activeEntry.label} > ${sub}`;
             const subActive = activeTool === fullKey;
-            if (activeModule === "desenho" || activeModule === "importar") {
-    return <DesenhoImportarRibbon mode={activeModule} />;
-  }
 
   return (
               <button
