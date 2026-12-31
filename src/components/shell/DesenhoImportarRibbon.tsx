@@ -119,48 +119,67 @@ export function DesenhoImportarRibbon({ mode }: { mode: "desenho" | "importar" }
       <input ref={fileRef} type="file" accept={acceptFilter} onChange={(e) => handlePickedFile(e.target.files?.[0])} className="hidden" />
       {mode === "desenho" ? (
         <div className="flex flex-wrap items-stretch gap-1 border-b border-[#cbd5e1] px-2 py-1.5">
-          <button type="button" onClick={() => { useProjectStore.setState({ points: {} }); setActiveTool("Novo"); }} className="flex h-[58px] w-12 cursor-pointer flex-col items-center justify-center rounded border border-transparent hover:border-[#cbd5e1] hover:bg-white">
-            <span className="mb-1 flex h-6 w-5 items-center justify-center rounded-sm border border-[#64748b] bg-white font-mono text-[10px]">+</span>
-            <span>Novo</span>
+          <button type="button" onClick={() => { useProjectStore.setState({ points: {} }); setActiveTool("Novo"); }} className="flex h-[58px] w-12 cursor-pointer flex-col items-center justify-center rounded border border-transparent text-[#334155] hover:border-[#cbd5e1] hover:bg-white">
+            <RibbonIcon name="Novo" className="h-5 w-5" />
+            <span className="mt-1">Novo</span>
           </button>
           <div className="flex flex-col justify-between border-r border-[#d5dde5] pr-2">
             {["Salvar", "Salvar como", "Abrir"].map((lbl) => (
-              <button key={lbl} type="button" onClick={() => (lbl === "Abrir" ? triggerImport(lbl, ".geoflux,.json") : setActiveTool(lbl))} className="cursor-pointer rounded px-1.5 py-0.5 text-left hover:bg-white">{lbl}</button>
+              <button key={lbl} type="button" onClick={() => (lbl === "Abrir" ? triggerImport(lbl, ".geoflux,.json") : setActiveTool(lbl))} className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white">
+                <RibbonIcon name={lbl} className="h-3.5 w-3.5" />
+                <span>{lbl}</span>
+              </button>
             ))}
           </div>
           <div className="flex flex-col justify-center gap-1 border-r border-[#d5dde5] px-2">
-            <button type="button" onClick={() => setActiveTool("Copiar Original")} className="cursor-pointer rounded px-1.5 py-0.5 text-left hover:bg-white">Copiar Original</button>
-            <button type="button" onClick={() => setActiveTool("Colar Original")} className="cursor-pointer rounded px-1.5 py-0.5 text-left hover:bg-white">Colar Original</button>
+            {["Copiar Original", "Colar Original"].map((lbl) => (
+              <button key={lbl} type="button" onClick={() => setActiveTool(lbl)} className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white">
+                <RibbonIcon name={lbl} className="h-3.5 w-3.5" />
+                <span>{lbl}</span>
+              </button>
+            ))}
           </div>
           <div className="flex flex-col justify-center gap-1 border-r border-[#d5dde5] px-2">
-            <button type="button" onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true }))} className="cursor-pointer rounded px-1.5 py-0.5 text-left hover:bg-white">↶ Desfazer</button>
-            <button type="button" onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "y", ctrlKey: true }))} className="cursor-pointer rounded px-1.5 py-0.5 text-left hover:bg-white">↷ Refazer</button>
+            <button type="button" onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "z", ctrlKey: true }))} className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white">
+              <RibbonIcon name="Desfazer" className="h-3.5 w-3.5" />
+              <span>Desfazer</span>
+            </button>
+            <button type="button" onClick={() => window.dispatchEvent(new KeyboardEvent("keydown", { key: "y", ctrlKey: true }))} className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white">
+              <RibbonIcon name="Refazer" className="h-3.5 w-3.5" />
+              <span>Refazer</span>
+            </button>
           </div>
           <button type="button" onClick={() => setActiveTool("Selecionar")} className={`flex h-[58px] w-[72px] cursor-pointer flex-col items-center justify-center rounded font-semibold ${activeTool === "Selecionar" ? "bg-[#1e9e54] text-white" : "bg-[#1e9e54]/90 text-white hover:bg-[#178244]"}`}>
-            <span className="text-sm leading-none">↖</span>
+            <RibbonIcon name="Selecionar" className="h-5 w-5" />
             <span className="mt-1">Selecionar</span>
           </button>
           <div className="grid grid-cols-3 gap-x-2 gap-y-0.5 border-r border-[#d5dde5] px-2">
             {["Offset", "Círculo", "Medida", "Linha", "Arco", "+ Point", "Polilinha", "Retângulo", "Join"].map((t) => (
-              <button key={t} type="button" onClick={() => setActiveTool(t)} className={`cursor-pointer rounded px-1.5 py-0.5 text-left hover:bg-white ${activeTool === t ? "bg-[#e6f6ec] font-semibold text-[#136c39]" : ""}`}>{t}</button>
+              <button key={t} type="button" onClick={() => setActiveTool(t)} className={`flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white ${activeTool === t ? "bg-[#e6f6ec] font-semibold text-[#136c39]" : ""}`}>
+                <RibbonIcon name={t} className="h-3.5 w-3.5" />
+                <span>{t.replace(/^\+\s*/, "")}</span>
+              </button>
             ))}
           </div>
-          <button type="button" onClick={() => setActiveTool("Texto")} className="flex h-[58px] w-12 cursor-pointer flex-col items-center justify-center rounded hover:bg-white">
-            <span className="border border-[#475569] bg-white px-1.5 font-serif text-sm font-bold">A</span>
-            <span className="mt-0.5">Texto</span>
+          <button type="button" onClick={() => setActiveTool("Texto")} className="flex h-[58px] w-12 cursor-pointer flex-col items-center justify-center rounded text-[#334155] hover:bg-white">
+            <RibbonIcon name="Texto" className="h-5 w-5" />
+            <span className="mt-1">Texto</span>
           </button>
           <div className="flex flex-col justify-between border-r border-[#d5dde5] pr-2">
             {["Cortar imagem", "Hachura", "Imagem"].map((t) => (
-              <button key={t} type="button" onClick={() => setActiveTool(t)} className="cursor-pointer rounded px-1.5 py-0.5 text-left hover:bg-white">{t}</button>
+              <button key={t} type="button" onClick={() => setActiveTool(t)} className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white">
+                <RibbonIcon name={t} className="h-3.5 w-3.5" />
+                <span>{t}</span>
+              </button>
             ))}
           </div>
           <button type="button" onClick={() => setOsnapOn((v) => !v)} className={`flex h-[58px] w-14 cursor-pointer flex-col items-center justify-center rounded font-semibold ${osnapOn ? "bg-[#1e9e54] text-white" : "border border-[#cbd5e1] bg-white text-[#475569]"}`}>
-            <span className="text-sm leading-none">⊞</span>
+            <RibbonIcon name="OSNAP" className="h-5 w-5" />
             <span className="mt-1">OSNAP</span>
           </button>
           {["Config.", "Zoom", "Regen"].map((t) => (
-            <button key={t} type="button" onClick={() => (t === "Config." ? setActiveModule("configuracoes") : setActiveTool(t))} className="flex h-[58px] w-12 cursor-pointer flex-col items-center justify-center rounded hover:bg-white">
-              <span className="text-sm leading-none text-[#334155]">{t === "Config." ? "⚙" : t === "Zoom" ? "⌕" : "↻"}</span>
+            <button key={t} type="button" onClick={() => (t === "Config." ? setActiveModule("configuracoes") : setActiveTool(t))} className="flex h-[58px] w-12 cursor-pointer flex-col items-center justify-center rounded text-[#334155] hover:bg-white">
+              <RibbonIcon name={t} className="h-5 w-5" />
               <span className="mt-1">{t}</span>
             </button>
           ))}
@@ -168,8 +187,8 @@ export function DesenhoImportarRibbon({ mode }: { mode: "desenho" | "importar" }
       ) : (
         <div className="flex items-stretch gap-1 overflow-x-auto border-b border-[#cbd5e1] px-2 py-1.5">
           {IMPORT_ITEMS.map((item) => (
-            <button key={item.label} type="button" onClick={() => triggerImport(item.label, item.accept)} className="flex h-[58px] min-w-[60px] shrink-0 cursor-pointer flex-col items-center justify-center rounded px-1.5 text-center hover:bg-white">
-              <span className="text-sm leading-none text-[#334155]">▤</span>
+            <button key={item.label} type="button" onClick={() => triggerImport(item.label, item.accept)} className="flex h-[58px] min-w-[60px] shrink-0 cursor-pointer flex-col items-center justify-center rounded px-1.5 text-center text-[#334155] hover:bg-white">
+              <RibbonIcon name={item.label} className="h-5 w-5" />
               <span className="mt-1 leading-tight">{item.label}</span>
             </button>
           ))}
