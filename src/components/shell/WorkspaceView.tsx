@@ -10,6 +10,7 @@ import { SegmentsTablePanel } from "@/features/sala-tecnica/SegmentsTablePanel";
 import { CadSideToolbar } from "@/features/desenho/CadSideToolbar";
 import { PolygonCadCanvas } from "@/features/desenho/PolygonCadCanvas";
 import { VirtualVertexPanel } from "@/features/calculos/VirtualVertexPanel";
+import { IntersectionPa2Panel } from "@/features/calculos/IntersectionPa2Panel";
 import { ReconstituicaoPanel } from "@/features/reconstituicao/ReconstituicaoPanel";
 import { MemorialPanel } from "@/features/documentos/MemorialPanel";
 import { AnuenciaPanel } from "@/features/documentos/AnuenciaPanel";
@@ -56,7 +57,7 @@ export function WorkspaceView() {
           <SegmentsTablePanel />
         </>
       )}
-      {activeModule === "calculos" && <VirtualVertexPanel />}
+      {activeModule === "calculos" && (<><VirtualVertexPanel /><IntersectionPa2Panel /></>)}
       {activeModule === "reconstituicao" && <ReconstituicaoPanel />}
       {activeModule === "documentos" && (
         <>
