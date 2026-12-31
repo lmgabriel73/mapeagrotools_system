@@ -180,7 +180,7 @@ export function DesenhoImportarRibbon({ mode }: { mode: "desenho" | "importar" }
             <span className="mt-1">OSNAP</span>
           </button>
           {["Config.", "Zoom", "Regen"].map((t) => (
-            <button key={t} type="button" onClick={() => (t === "Config." ? setActiveModule("configuracoes") : setActiveTool(t); const map: Record<string, CadActionType> = { Offset: "offset", "Retângulo": "retangulo", "Círculo": "circulo", Join: "join", Texto: "texto", Hachura: "hachura", Imagem: "imagem", "Cortar imagem": "cortar-imagem", Zoom: "zoom-ext", Regen: "regen", Salvar: "salvar", "Salvar como": "salvar-como", "Copiar Original": "copiar-original", "Colar Original": "colar-original" }; if (map[t]) dispatchCadAction(map[t]);)} className="flex h-[58px] w-12 cursor-pointer flex-col items-center justify-center rounded text-[#334155] hover:bg-white">
+            <button key={t} type="button" onClick={() => { if (t === "Config.") { setActiveModule("configuracoes"); return; } setActiveTool(t); dispatchCadAction(t === "Zoom" ? "zoom-ext" : "regen"); }} className="flex h-[58px] w-12 cursor-pointer flex-col items-center justify-center rounded text-[#334155] hover:bg-white">
               <RibbonIcon name={t} className="h-5 w-5" />
               <span className="mt-1">{t}</span>
             </button>
