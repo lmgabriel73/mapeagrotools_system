@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useProjectStore } from "@/store";
 import type { CoordPoint } from "@/store/types";
 import { parseAngleOrBearingToAzimuth } from "@/lib/geo/bearing";
@@ -13,6 +13,7 @@ const DEFAULT_LEGS = [
 ].join("\n");
 
 export function ReconstituicaoPanel() {
+  const fileRef = useRef<HTMLInputElement | null>(null);
   const [startX, setStartX] = useState("778240.0000");
   const [startY, setStartY] = useState("7348285.6200");
   const [startZ, setStartZ] = useState("842.150");
@@ -75,6 +76,27 @@ export function ReconstituicaoPanel() {
     downloadTextFile("projeto.reconstituicao", payload, "application/json;charset=utf-8");
   };
 
+  const handleOpen = async (file?: File) => {
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text()) as {
+        startX?: string | number;
+        startY?: string | number;
+        startZ?: string | number;
+        legs?: string[];
+      };
+      if (data.startX !== undefined) setStartX(Number(String(data.startX).replace(",", ".")).toFixed(4));
+      if (data.startY !== undefined) setStartY(Number(String(data.startY).replace(",", ".")).toFixed(4));
+      if (data.startZ !== undefined) setStartZ(Number(String(data.startZ).replace(",", ".")).toFixed(3));
+      if (Array.isArray(data.legs)) setLegsText(data.legs.join("\n"));
+      setStatus(`Arquivo carregado: ${file.name}.`);
+    } catch {
+      setStatus(`Erro ao ler ${file.name}.`);
+    } finally {
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  };
+
   return (
     <div className="mb-3 space-y-2 rounded border border-[#cfd8e3] bg-[#f4f7fa] p-3 text-[11px]">
       <div className="flex flex-wrap gap-2 font-mono">
@@ -112,6 +134,20 @@ export function ReconstituicaoPanel() {
         >
           Salvar .reconstituicao
         </button>
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]"
+        >
+          Abrir .reconstituicao
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".reconstituicao,.json"
+          onChange={(e) => handleOpen(e.target.files?.[0])}
+          className="hidden"
+        />
       </div>
       <div className="font-mono text-[10px] text-[#334155]">{status}</div>
     </div>
