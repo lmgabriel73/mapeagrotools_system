@@ -8,6 +8,7 @@ import { PolygonCadCanvas } from "@/features/desenho/PolygonCadCanvas";
 import { VirtualVertexPanel } from "@/features/calculos/VirtualVertexPanel";
 import { ReconstituicaoPanel } from "@/features/reconstituicao/ReconstituicaoPanel";
 import { MemorialPanel } from "@/features/documentos/MemorialPanel";
+import { AnuenciaPanel } from "@/features/documentos/AnuenciaPanel";
 import { UrbanRenamePanel } from "@/features/documentos/urbano/UrbanRenamePanel";
 import { IoTransferPanel } from "@/features/exportar/IoTransferPanel";
 import { VertexTableEditor } from "@/features/configuracoes/VertexTableEditor";
@@ -47,6 +48,7 @@ export function WorkspaceView() {
         <>
           <UrbanRenamePanel />
           <MemorialPanel />
+          <AnuenciaPanel />
         </>
       )}
       {activeModule === "ajustamento-rtk" && <RtkDeltaPanel />}
@@ -57,3 +59,4 @@ export function WorkspaceView() {
     </main>
   );
 }
+
