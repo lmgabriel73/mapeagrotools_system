@@ -10,6 +10,7 @@ import { VirtualVertexPanel } from "@/features/calculos/VirtualVertexPanel";
 import { ReconstituicaoPanel } from "@/features/reconstituicao/ReconstituicaoPanel";
 import { MemorialPanel } from "@/features/documentos/MemorialPanel";
 import { AnuenciaPanel } from "@/features/documentos/AnuenciaPanel";
+import { RequerimentoLaudoPanel } from "@/features/documentos/RequerimentoLaudoPanel";
 import { UrbanRenamePanel } from "@/features/documentos/urbano/UrbanRenamePanel";
 import { IoTransferPanel } from "@/features/exportar/IoTransferPanel";
 import { VertexTableEditor } from "@/features/configuracoes/VertexTableEditor";
@@ -42,8 +43,12 @@ export function WorkspaceView() {
       <ValidationSummary />
 
       {activeModule === "desenho" && <PolygonCadCanvas />}
-      {activeModule === "sala-tecnica" && <GlebaSplitPanel />
-          <TechnicalSheetPanel />}
+      {activeModule === "sala-tecnica" && (
+        <>
+          <GlebaSplitPanel />
+          <TechnicalSheetPanel />
+        </>
+      )}
       {activeModule === "calculos" && <VirtualVertexPanel />}
       {activeModule === "reconstituicao" && <ReconstituicaoPanel />}
       {activeModule === "documentos" && (
@@ -51,6 +56,7 @@ export function WorkspaceView() {
           <UrbanRenamePanel />
           <MemorialPanel />
           <AnuenciaPanel />
+          <RequerimentoLaudoPanel />
         </>
       )}
       {activeModule === "ajustamento-rtk" && <RtkDeltaPanel />}
@@ -61,5 +67,3 @@ export function WorkspaceView() {
     </main>
   );
 }
-
-
