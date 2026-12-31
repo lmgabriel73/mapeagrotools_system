@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { getSupabaseClient } from "@/lib/supabase/client";
+import { submitAccessRequest } from "@/lib/supabase/access-request";
 
 const REMEMBER_KEY = "mapeagrotools_remember_email";
 
@@ -79,6 +80,14 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setBusy(false);
   };
 
+  const handleRequestAccess = async () => {
+    setBusy(true);
+    setMsg("Verificando e-mail...");
+    const feedback = await submitAccessRequest(email, "");
+    setMsg(feedback);
+    setBusy(false);
+  };
+
   const handleReset = async () => {
     const clean = email.trim();
     if (!clean) return setMsg("Digite seu e-mail no campo acima antes de pedir a redefinição.");
@@ -93,14 +102,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   const handleUpdatePassword = async (e: FormEvent) => {
     e.preventDefault();
-    if (newPassword.length < 6) {
-      setMsg("A nova senha precisa ter pelo menos 6 caracteres.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setMsg("As senhas digitadas não coincidem.");
-      return;
-    }
+    if (newPassword.length < 6) return setMsg("A nova senha precisa ter pelo menos 6 caracteres.");
+    if (newPassword !== confirmPassword) return setMsg("As senhas digitadas não coincidem.");
     setBusy(true);
     setMsg("Salvando nova senha...");
     const { error } = await getSupabaseClient().auth.updateUser({ password: newPassword });
@@ -118,16 +121,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
   };
 
   if (checking) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f1f5f3] font-mono text-xs text-[#1b4332]">
-        Verificando sessão no Supabase...
-      </div>
-    );
+    return <div className="flex min-h-screen items-center justify-center bg-[#f1f5f3] font-mono text-xs text-[#1b4332]">Verificando sessão no Supabase...</div>;
   }
-
-  if (authenticated && !recoveryMode) {
-    return <>{children}</>;
-  }
+  if (authenticated && !recoveryMode) return <>{children}</>;
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f1f5f3] p-4 text-[#1b4332]">
@@ -164,7 +160,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
           </div>
           {msg && <p className="mb-4 w-full rounded-xl border border-[#1b4332]/25 bg-white/85 px-3 py-1.5 text-center font-mono text-[10.5px] text-[#1b4332]">{msg}</p>}
           <button type="submit" disabled={busy} className="mb-4 h-11 w-56 cursor-pointer rounded-full bg-[#2d6342] text-sm font-semibold text-white hover:bg-[#234f34] disabled:opacity-60">Entrar</button>
-          <p className="max-w-[260px] text-center text-[11px] leading-relaxed text-[#264637]/80">Acesso restrito a usuários autorizados. Solicite a liberação ao administrador.</p>
+          <button type="button" disabled={busy} onClick={handleRequestAccess} className="mb-3 h-9 w-48 cursor-pointer rounded-full border border-[#1b4332] bg-[#f1f5f3]/75 text-xs font-medium text-[#1b4332] hover:bg-[#e3ece7] disabled:opacity-60">Solicitar acesso</button>
+          <p className="max-w-[260px] text-center text-[11px] leading-relaxed text-[#264637]/80">Acesso restrito a usuários autorizados. Digite seu e-mail acima e clique em Solicitar acesso.</p>
         </form>
       )}
     </div>
