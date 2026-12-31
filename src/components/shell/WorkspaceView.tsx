@@ -6,6 +6,7 @@ import { ProjectSyncBar } from "@/components/shell/ProjectSyncBar";
 import { ValidationSummary } from "@/features/sala-tecnica/ValidationSummary";
 import { TechnicalSheetPanel } from "@/features/sala-tecnica/TechnicalSheetPanel";
 import { GlebaSplitPanel } from "@/features/sala-tecnica/GlebaSplitPanel";
+import { LotesQuadraPanel } from "@/features/sala-tecnica/LotesQuadraPanel";
 import { SegmentsTablePanel } from "@/features/sala-tecnica/SegmentsTablePanel";
 import { CadSideToolbar } from "@/features/desenho/CadSideToolbar";
 import { PolygonCadCanvas } from "@/features/desenho/PolygonCadCanvas";
@@ -54,6 +55,7 @@ export function WorkspaceView() {
       {activeModule === "sala-tecnica" && (
         <>
           <GlebaSplitPanel />
+          <LotesQuadraPanel />
           <TechnicalSheetPanel />
           <SegmentsTablePanel />
         </>
