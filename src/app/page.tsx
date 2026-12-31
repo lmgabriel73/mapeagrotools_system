@@ -1,4 +1,5 @@
-﻿"use client";
+import { AuthGate } from "@/components/shell/AuthGate";
+"use client";
 
 import { Topbar } from "@/components/shell/Topbar";
 import { Ribbon } from "@/components/shell/Ribbon";
@@ -7,7 +8,8 @@ import { StatusBar } from "@/components/shell/StatusBar";
 
 export default function HomePage() {
   return (
-    <div className="flex h-screen flex-col">
+    <AuthGate>
+      <div className="flex h-screen flex-col">
       <Topbar />
       <Ribbon />
 
@@ -30,5 +32,6 @@ export default function HomePage() {
 
       <StatusBar />
     </div>
+    </AuthGate>
   );
 }
