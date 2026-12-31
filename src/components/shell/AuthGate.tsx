@@ -93,11 +93,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f1f5f3] p-4 text-[#1b4332]">
       <TopoContoursFrame />
       <form onSubmit={handleSignIn} className="relative z-10 flex w-full max-w-[330px] flex-col items-center">
-        <img
-          src="/logo-mapeagrotools.png"
-          alt="Logo MapeagroTools"
-          className="mb-5 h-24 w-24 rounded-full object-cover"
-        />
+        <img src="/logo-login.png" alt="Logo MapeagroTools" className="mb-5 h-24 w-24 rounded-full bg-[#111111] object-contain p-1" />
         <h1 className="mb-6 text-lg font-bold tracking-wider text-[#1b4332]">ACESSO DE USUÁRIO</h1>
         <div className="mb-4 flex h-11 w-full items-center overflow-hidden rounded-full border-2 border-[#1b4332] bg-[#f1f5f3]/80">
           <span className="flex h-full w-11 shrink-0 items-center justify-center border-r-2 border-[#1b4332]">
