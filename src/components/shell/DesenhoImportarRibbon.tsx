@@ -127,7 +127,7 @@ export function DesenhoImportarRibbon({ mode }: { mode: "desenho" | "importar" }
           </button>
           <div className="flex flex-col justify-between border-r border-[#d5dde5] pr-2">
             {["Salvar", "Salvar como", "Abrir"].map((lbl) => (
-              <button key={lbl} type="button" onClick={() => (lbl === "Abrir" ? triggerImport(lbl, ".geoflux,.json") : setActiveTool(lbl); const m: Record<string, CadActionType> = { Salvar: "salvar", "Salvar como": "salvar-como", "Copiar Original": "copiar-original", "Colar Original": "colar-original" }; if (m[lbl]) dispatchCadAction(m[lbl]);)} className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white">
+              <button key={lbl} type="button" onClick={() => (lbl === "Abrir" ? triggerImport(lbl, ".geoflux,.json") : (setActiveTool(lbl), (lbl === "Salvar" || lbl === "Salvar como") && dispatchCadAction(lbl === "Salvar" ? "salvar" : "salvar-como")))} className="flex cursor-pointer items-center gap-1.5 rounded px-1.5 py-0.5 text-left text-[#334155] hover:bg-white">
                 <RibbonIcon name={lbl} className="h-3.5 w-3.5" />
                 <span>{lbl}</span>
               </button>
