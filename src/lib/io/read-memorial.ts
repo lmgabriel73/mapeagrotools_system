@@ -5,6 +5,7 @@ export interface ExtractedLeg {
   azimuthDeg: number;
   distanceM: number;
   confrontante: string;
+  toCode?: string;
 }
 
 export interface MemorialStartCoords {
@@ -81,12 +82,16 @@ export function extractMemorialLegs(rawText: string): ExtractedLeg[] {
     const confMatch = clause.match(
       /confrontando\s+com\s+([^,;]+?)(?=\s*(?:,|com\s+azimute|com\s+rumo|e\s+dist|$))/i
     );
+    const toMatch = clause.match(
+      /at[ée](?:\s+o)?(?:\s+(?:v[ée]rtice|marco|ponto))?\s+([A-Z0-9]{2,}(?:-[A-Z0-9]+)+)/i
+    );
 
     legs.push({
       angleRaw,
       azimuthDeg,
       distanceM: Number(distanceM.toFixed(4)),
       confrontante: confMatch?.[1]?.trim() || "",
+      toCode: toMatch?.[1]?.trim().toUpperCase() || undefined,
     });
   }
 
@@ -95,6 +100,10 @@ export function extractMemorialLegs(rawText: string): ExtractedLeg[] {
 
 export function legsToReconstituicaoLines(legs: ExtractedLeg[]): string {
   return legs
-    .map((l) => `${l.angleRaw};${l.distanceM.toFixed(4)};${l.confrontante}`)
+    .map((l) =>
+      l.toCode
+        ? `${l.angleRaw};${l.distanceM.toFixed(4)};${l.confrontante};${l.toCode}`
+        : `${l.angleRaw};${l.distanceM.toFixed(4)};${l.confrontante}`
+    )
     .join("\n");
 }

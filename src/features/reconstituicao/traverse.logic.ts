@@ -35,7 +35,7 @@ export function computeTraverseClosure(
     .filter(Boolean);
 
   lines.forEach((line, i) => {
-    const [angRaw, distRaw, conf] = line.split(/[;\t,]/).map((c) => c.trim());
+    const [angRaw, distRaw, conf, toRaw] = line.split(/[;\t,]/).map((c) => c.trim());
     const az = parseAngleOrBearingToAzimuth(angRaw ?? "");
     const dist = Number((distRaw ?? "").replace(",", "."));
     if (az === null || !Number.isFinite(dist) || dist <= 0) return;
@@ -46,10 +46,14 @@ export function computeTraverseClosure(
     y += Math.cos(rad) * dist;
     totalDist += dist;
 
+    const toCode = toRaw?.trim().toUpperCase();
+    const isClosingStart = i === lines.length - 1 && toCode === firstCode;
+    if (isClosingStart) return;
+
     const seq = String(i + 2).padStart(4, "0");
     pts.push({
       id: `rec-${i + 2}`,
-      code: `REC-P-${seq}`,
+      code: toCode || `REC-P-${seq}`,
       x: Number(x.toFixed(4)),
       y: Number(y.toFixed(4)),
       z: Number(z0.toFixed(3)),
