@@ -1,5 +1,6 @@
 ﻿import { createClient } from "@supabase/supabase-js";
 import type { CoordPoint } from "@/store/types";
+import type { CadastroData } from "@/store/slices/cadastro.slice";
 import { normalizePolygon } from "@/lib/geo/normalize-polygon";
 import { BRAZIL_UTM_ZONES, type BrazilUtmZone } from "@/lib/geo/utm-to-latlon";
 
@@ -26,7 +27,8 @@ export async function createOrSaveProject(
   name: string,
   points: CoordPoint[],
   utmZone: BrazilUtmZone,
-  existingId?: string | null
+  existingId?: string | null,
+  cadastro?: CadastroData
 ): Promise<string> {
   const supabase = getSupabaseClient();
   let projectId = existingId ?? null;
@@ -34,7 +36,7 @@ export async function createOrSaveProject(
   if (!projectId) {
     const { data, error } = await supabase
       .from("projects")
-      .insert({ name, crs: "SIRGAS 2000", utm_zone: utmZone })
+      .insert({ name, crs: "SIRGAS 2000", utm_zone: utmZone, cadastro: cadastro ?? null })
       .select("id")
       .single();
     if (error) throw error;
@@ -42,7 +44,12 @@ export async function createOrSaveProject(
   } else {
     const { error } = await supabase
       .from("projects")
-      .update({ name, utm_zone: utmZone, updated_at: new Date().toISOString() })
+      .update({
+        name,
+        utm_zone: utmZone,
+        cadastro: cadastro ?? null,
+        updated_at: new Date().toISOString(),
+      })
       .eq("id", projectId);
     if (error) throw error;
   }
@@ -108,12 +115,13 @@ export async function loadProjectById(projectId: string): Promise<{
   id: string;
   name: string;
   utmZone: BrazilUtmZone;
+  cadastro?: Partial<CadastroData>;
   points: Record<string, CoordPoint>;
 } | null> {
   const supabase = getSupabaseClient();
   const { data: proj, error: pErr } = await supabase
     .from("projects")
-    .select("id, name, utm_zone")
+    .select("id, name, utm_zone, cadastro")
     .eq("id", projectId)
     .maybeSingle();
   if (pErr) throw pErr;
@@ -137,7 +145,16 @@ export async function loadProjectById(projectId: string): Promise<{
       confrontante: v.confrontante ?? undefined,
     };
   }
-  return { id: String(proj.id), name: String(proj.name), utmZone: toValidZone(proj.utm_zone), points: map };
+  return {
+    id: String(proj.id),
+    name: String(proj.name),
+    utmZone: toValidZone(proj.utm_zone),
+    cadastro:
+      proj.cadastro && typeof proj.cadastro === "object"
+        ? (proj.cadastro as Partial<CadastroData>)
+        : undefined,
+    points: map,
+  };
 }
 
 export async function deleteProjectById(projectId: string): Promise<void> {

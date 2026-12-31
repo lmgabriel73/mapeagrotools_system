@@ -2,7 +2,8 @@
   id uuid primary key default gen_random_uuid(),
   name text not null,
   crs text not null default 'SIRGAS 2000',
-  utm_zone text not null default '23S',
+  utm_zone text not null default '22S',
+  cadastro jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

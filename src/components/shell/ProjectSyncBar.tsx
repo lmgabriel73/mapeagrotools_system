@@ -48,7 +48,7 @@ export function ProjectSyncBar() {
   const handleSave = async () => {
     try {
       setStatus("Salvando...");
-      const id = await createOrSaveProject(name, Object.values(points), utmZone, projectId);
+      const id = await createOrSaveProject(name, Object.values(points), utmZone, projectId, cadastro);
       setProjectId(id);
       await refreshList();
       setStatus(`Salvo (${id.slice(0, 8)} · ${utmZone})`);
@@ -67,6 +67,7 @@ export function ProjectSyncBar() {
         return;
       }
       useProjectStore.setState({ points: loaded.points, utmZone: loaded.utmZone });
+      if (loaded.cadastro) updateCadastro(loaded.cadastro);
       setProjectId(loaded.id);
       setName(loaded.name);
       setStatus(`Carregado: ${loaded.name} (${loaded.utmZone})`);
@@ -211,3 +212,4 @@ export function ProjectSyncBar() {
     </div>
   );
 }
+
