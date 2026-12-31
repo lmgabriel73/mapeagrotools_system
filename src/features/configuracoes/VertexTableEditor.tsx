@@ -4,6 +4,8 @@ import { useProjectStore } from "@/store";
 import { formatXY, formatZ } from "@/lib/geo/format";
 import { normalizePolygon } from "@/lib/geo/normalize-polygon";
 
+const METHODS = ["PG1", "PG6", "PG9", "PT7", "PT8", "PA1", "PA2"];
+
 export function VertexTableEditor() {
   const points = useProjectStore((s) => s.points);
   const upsertPoint = useProjectStore((s) => s.upsertPoint);
@@ -31,7 +33,7 @@ export function VertexTableEditor() {
   };
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-2 overflow-x-auto">
       <button
         type="button"
         onClick={handleAdd}
@@ -40,13 +42,14 @@ export function VertexTableEditor() {
         + Adicionar vértice
       </button>
 
-      <table className="w-full max-w-3xl border-collapse font-mono text-[11px]">
+      <table className="w-full max-w-4xl border-collapse font-mono text-[11px]">
         <thead>
           <tr className="border-b border-[#d7dde3] bg-[#f1f5f8] text-left">
             <th className="p-1.5">Vértice</th>
             <th className="p-1.5">X (E)</th>
             <th className="p-1.5">Y (N)</th>
             <th className="p-1.5">Z (h)</th>
+            <th className="p-1.5">Método</th>
             <th className="p-1.5">Confrontante</th>
             <th className="p-1.5">Ação</th>
           </tr>
@@ -83,6 +86,22 @@ export function VertexTableEditor() {
                   onBlur={(e) => handleNum(pt.id, "z", e.target.value)}
                   className="w-24 rounded border border-[#d7dde3] px-1.5 py-0.5"
                 />
+              </td>
+              <td className="p-1">
+                <select
+                  value={pt.method ?? ""}
+                  onChange={(e) =>
+                    updatePoint(pt.id, { method: e.target.value || undefined })
+                  }
+                  className="rounded border border-[#d7dde3] bg-white px-1.5 py-0.5"
+                >
+                  <option value="">--</option>
+                  {METHODS.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
               </td>
               <td className="p-1">
                 <input
