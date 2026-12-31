@@ -27,11 +27,12 @@ export function ReconstituicaoPanel() {
   const [startY, setStartY] = useState("7348285.6200");
   const [startZ, setStartZ] = useState("842.150");
   const [legsText, setLegsText] = useState(DEFAULT_LEGS);
+  const [useBowditch, setUseBowditch] = useState(true);
   const [status, setStatus] = useState(
     "Informe azimute ou rumo (NE/SE/SW/NW/SO/NO);distância (m);confrontante."
   );
 
-  const closure = computeTraverseClosure(startX, startY, startZ, legsText, startCode);
+  const closure = computeTraverseClosure(startX, startY, startZ, legsText, startCode, useBowditch);
 
   const handleApply = () => {
     const map: Record<string, CoordPoint> = {};
@@ -130,6 +131,7 @@ export function ReconstituicaoPanel() {
         <span>ΔN: <strong>{closure.dN.toFixed(4)} m</strong></span>
         <span>Erro linear: <strong>{closure.linearErr.toFixed(4)} m</strong></span>
         <span>Precisão: <strong>{closure.ratio}</strong></span>
+        <label className="ml-auto flex cursor-pointer items-center gap-1 font-sans text-[10.5px] font-medium"><input type="checkbox" checked={useBowditch} onChange={(e) => setUseBowditch(e.target.checked)} />Compensar erro (Bowditch)</label>
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={handleApply} className="cursor-pointer rounded bg-[#264653] px-3 py-1 font-semibold text-white hover:bg-[#1d3540]">
@@ -151,3 +153,4 @@ export function ReconstituicaoPanel() {
     </div>
   );
 }
+
