@@ -1,3 +1,192 @@
+"use client";
+
+import { useMemo, useRef, useState, type MouseEvent, type WheelEvent } from "react";
+import { useProjectStore } from "@/store";
+import type { CoordPoint } from "@/store/types";
+import { BRAZIL_UTM_ZONES, type BrazilUtmZone } from "@/lib/geo/utm-to-latlon";
+import { azimuthDegrees, computePolygonMetrics, formatDms } from "@/lib/geo/metrics";
+import { formatXY, formatZ } from "@/lib/geo/format";
+
+function niceStep(span: number): number {
+  const raw = Math.max(span / 4, 1);
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const norm = raw / mag;
+  if (norm < 1.5) return 1 * mag;
+  if (norm < 3.5) return 2 * mag;
+  if (norm < 7.5) return 5 * mag;
+  return 10 * mag;
+}
+
+export function PolygonCadCanvas() {
+  const points = useProjectStore((s) => s.points);
+  const utmZone = useProjectStore((s) => s.utmZone);
+  const setUtmZone = useProjectStore((s) => s.setUtmZone);
+  const activeTool = useProjectStore((s) => s.activeTool);
+  const setActiveTool = useProjectStore((s) => s.setActiveTool);
+
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [osnap, setOsnap] = useState(true);
+  const [ortho, setOrtho] = useState(false);
+  const [showExt, setShowExt] = useState(true);
+  const [showProps, setShowProps] = useState(true);
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const [cursor, setCursor] = useState({ x: 778240, y: 7348285.62, z: 842.15 });
+  const [measureA, setMeasureA] = useState<CoordPoint | null>(null);
+  const [cmdLog, setCmdLog] = useState("Comando encerrado.");
+  const [cmdInput, setCmdInput] = useState("");
+
+  const list = Object.values(points);
+  const { ordered, areaM2, areaHa, perimeterM } = useMemo(
+    () => computePolygonMetrics(list),
+    [list]
+  );
+
+  const width = 920;
+  const height = 430;
+  const pad = 54;
+
+  const bounds = useMemo(() => {
+    const src = ordered.length > 0 ? ordered : list;
+    if (src.length === 0) {
+      return { minX: 778150, maxX: 778450, minY: 7348100, maxY: 7348350 };
+    }
+    const xs = src.map((p) => p.x);
+    const ys = src.map((p) => p.y);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const dx = Math.max((maxX - minX) * 0.22, 20);
+    const dy = Math.max((maxY - minY) * 0.22, 20);
+    return { minX: minX - dx, maxX: maxX + dx, minY: minY - dy, maxY: maxY + dy };
+  }, [ordered, list]);
+
+  const baseScale = Math.min(
+    (width - pad * 2) / Math.max(bounds.maxX - bounds.minX, 1),
+    (height - pad * 2) / Math.max(bounds.maxY - bounds.minY, 1)
+  );
+  const scale = baseScale * zoom;
+  const midX = (bounds.minX + bounds.maxX) / 2;
+  const midY = (bounds.minY + bounds.maxY) / 2;
+
+  const toScreen = (x: number, y: number) => ({
+    sx: width / 2 + (x - midX) * scale + pan.x,
+    sy: height / 2 - (y - midY) * scale + pan.y,
+  });
+
+  const toWorld = (sx: number, sy: number) => ({
+    x: midX + (sx - width / 2 - pan.x) / scale,
+    y: midY - (sy - height / 2 - pan.y) / scale,
+  });
+
+  const resolveSnap = (wx: number, wy: number) => {
+    let x = wx;
+    let y = wy;
+    let z = ordered[0]?.z ?? 0;
+    if (osnap) {
+      let bestDist = 14 / scale;
+      for (const pt of ordered) {
+        const d = Math.hypot(pt.x - wx, pt.y - wy);
+        if (d < bestDist) {
+          bestDist = d;
+          x = pt.x;
+          y = pt.y;
+          z = pt.z;
+        }
+      }
+    }
+    if (ortho && ordered.length > 0) {
+      const ref = ordered[ordered.length - 1];
+      if (Math.abs(x - ref.x) >= Math.abs(y - ref.y)) y = ref.y;
+      else x = ref.x;
+    }
+    return { x, y, z };
+  };
+
+  const handleMove = (e: MouseEvent<SVGSVGElement>) => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const sx = ((e.clientX - rect.left) / rect.width) * width;
+    const sy = ((e.clientY - rect.top) / rect.height) * height;
+    const w = toWorld(sx, sy);
+    setCursor(resolveSnap(w.x, w.y));
+  };
+
+  const handleCanvasClick = (e: MouseEvent<SVGSVGElement>) => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const sx = ((e.clientX - rect.left) / rect.width) * width;
+    const sy = ((e.clientY - rect.top) / rect.height) * height;
+    const w = toWorld(sx, sy);
+    const snap = resolveSnap(w.x, w.y);
+    const tool = activeTool.toLowerCase();
+
+    if (tool.includes("point") || tool.includes("linha") || tool.includes("polilinha")) {
+      const seq = String(list.length + 1).padStart(4, "0");
+      const id = `cad-${Date.now()}`;
+      const code = `AKOP-P-${seq}`;
+      const nextPt: CoordPoint = {
+        id,
+        code,
+        x: Number(snap.x.toFixed(4)),
+        y: Number(snap.y.toFixed(4)),
+        z: Number(snap.z.toFixed(3)),
+        method: "PA1",
+      };
+      useProjectStore.setState({ points: { ...points, [id]: nextPt } });
+      setSelectedId(id);
+      setCmdLog(`Ponto ${code}: E ${formatXY(nextPt.x)} | N ${formatXY(nextPt.y)}.`);
+      return;
+    }
+
+    if (tool.includes("medida")) {
+      const temp: CoordPoint = { id: "m", code: "M", x: snap.x, y: snap.y, z: snap.z };
+      if (!measureA) {
+        setMeasureA(temp);
+        setCmdLog(`Medida 1º pt: E ${formatXY(temp.x)} | N ${formatXY(temp.y)}.`);
+      } else {
+        const dist = Math.hypot(temp.x - measureA.x, temp.y - measureA.y);
+        const az = azimuthDegrees(measureA, temp);
+        setCmdLog(`Dist = ${formatXY(dist)} m | Az = ${formatDms(az)}.`);
+        setMeasureA(null);
+      }
+    }
+  };
+
+  const handleWheel = (e: WheelEvent<SVGSVGElement>) => {
+    e.preventDefault();
+    setZoom((z) => Math.min(Math.max(z * (e.deltaY < 0 ? 1.15 : 0.87), 0.25), 25));
+  };
+
+  const handleCommand = () => {
+    const raw = cmdInput.trim();
+    if (!raw) return;
+    const upper = raw.toUpperCase();
+    if (upper === "Z" || upper === "ZOOM" || upper === "REGEN") {
+      setZoom(1);
+      setPan({ x: 0, y: 0 });
+      setCmdLog("Zoom estendido.");
+    } else if (upper.includes(",")) {
+      const [ex, ny, zz] = raw.split(",").map((v) => Number(v.trim()));
+      if (Number.isFinite(ex) && Number.isFinite(ny)) {
+        const id = `cmd-${Date.now()}`;
+        const code = `AKOP-P-${String(list.length + 1).padStart(4, "0")}`;
+        useProjectStore.setState({
+          points: {
+            ...points,
+            [id]: { id, code, x: Number(ex.toFixed(4)), y: Number(ny.toFixed(4)), z: Number((zz || 0).toFixed(3)), method: "PA1" },
+          },
+        });
+        setCmdLog(`Criado ${code}: E ${formatXY(ex)} | N ${formatXY(ny)}.`);
+      }
+    } else {
+      setActiveTool(raw);
+      setCmdLog(`Ferramenta: ${raw}`);
+    }
+    setCmdInput("");
+  };
 
   const selectedPt = ordered.find((p) => p.id === selectedId) ?? null;
   const gridStep = niceStep((width - pad * 2) / scale);
