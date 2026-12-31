@@ -14,7 +14,7 @@ export default function HomePage() {
       <Topbar />
       <Ribbon />
 
-      <div className="grid flex-1 grid-cols-[260px_1fr] overflow-hidden">
+      <div className="grid flex-1 grid-cols-1 overflow-hidden">
         
 
         <WorkspaceView />
