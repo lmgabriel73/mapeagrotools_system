@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useProjectStore } from "@/store";
+import { RibbonIcon } from "@/components/shell/ribbon-icons";
 import { parseVerticesText } from "@/lib/io/read-txt-csv";
 import { parseGeoJsonVertices, parseKmlVertices } from "@/lib/io/read-kml-geojson";
 import { parseDxfVertices } from "@/lib/io/read-dxf";
