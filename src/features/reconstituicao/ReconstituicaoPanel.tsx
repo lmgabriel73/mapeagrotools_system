@@ -10,6 +10,7 @@ const DEFAULT_LEGS = [
   "90°00'00\" NE;150.0000;Matr. 14.210",
   "00°00'00\" SE;120.0000;Estrada Mun.",
   "270.0;150.0000;Matr. 9.845",
+  "0.0;120.0000;Matr. 9.845",
 ].join("\n");
 
 export function ReconstituicaoPanel() {
@@ -22,12 +23,16 @@ export function ReconstituicaoPanel() {
     "Informe azimute ou rumo (NE/SE/SW/NW/SO/NO);distância (m);confrontante."
   );
 
-  const buildVertices = (): CoordPoint[] => {
-    let x = Number(startX.replace(",", ".")) || 0;
-    let y = Number(startY.replace(",", ".")) || 0;
-    const z = Number(startZ.replace(",", ".")) || 0;
+  const computeTraverse = () => {
+    const x0 = Number(startX.replace(",", ".")) || 0;
+    const y0 = Number(startY.replace(",", ".")) || 0;
+    const z0 = Number(startZ.replace(",", ".")) || 0;
+    let x = x0;
+    let y = y0;
+    let totalDist = 0;
+
     const pts: CoordPoint[] = [
-      { id: "rec-1", code: "REC-M-0001", x, y, z, method: "PG9" },
+      { id: "rec-1", code: "REC-M-0001", x, y, z: z0, method: "PG9" },
     ];
 
     const lines = legsText
@@ -45,26 +50,36 @@ export function ReconstituicaoPanel() {
       const rad = (az * Math.PI) / 180;
       x += Math.sin(rad) * dist;
       y += Math.cos(rad) * dist;
+      totalDist += dist;
+
       const seq = String(i + 2).padStart(4, "0");
       pts.push({
         id: `rec-${i + 2}`,
         code: `REC-P-${seq}`,
         x: Number(x.toFixed(4)),
         y: Number(y.toFixed(4)),
-        z: Number(z.toFixed(3)),
+        z: Number(z0.toFixed(3)),
         method: "PG9",
       });
     });
 
-    return pts;
+    const dE = x - x0;
+    const dN = y - y0;
+    const linearErr = Math.hypot(dE, dN);
+    const ratio = linearErr > 1e-6 ? `1:${Math.round(totalDist / linearErr)}` : "Exato (0)";
+
+    return { pts, totalDist, dE, dN, linearErr, ratio };
   };
 
+  const closure = computeTraverse();
+
   const handleApply = () => {
-    const pts = buildVertices();
     const map: Record<string, CoordPoint> = {};
-    for (const pt of pts) map[pt.id] = pt;
+    for (const pt of closure.pts) map[pt.id] = pt;
     useProjectStore.setState({ points: map });
-    setStatus(`${pts.length} vértices reconstituídos e enviados ao estado compartilhado.`);
+    setStatus(
+      `${closure.pts.length} vértices reconstituídos e enviados ao estado compartilhado.`
+    );
   };
 
   const handleDownload = () => {
@@ -85,9 +100,15 @@ export function ReconstituicaoPanel() {
         startZ?: string | number;
         legs?: string[];
       };
-      if (data.startX !== undefined) setStartX(Number(String(data.startX).replace(",", ".")).toFixed(4));
-      if (data.startY !== undefined) setStartY(Number(String(data.startY).replace(",", ".")).toFixed(4));
-      if (data.startZ !== undefined) setStartZ(Number(String(data.startZ).replace(",", ".")).toFixed(3));
+      if (data.startX !== undefined) {
+        setStartX(Number(String(data.startX).replace(",", ".")).toFixed(4));
+      }
+      if (data.startY !== undefined) {
+        setStartY(Number(String(data.startY).replace(",", ".")).toFixed(4));
+      }
+      if (data.startZ !== undefined) {
+        setStartZ(Number(String(data.startZ).replace(",", ".")).toFixed(3));
+      }
       if (Array.isArray(data.legs)) setLegsText(data.legs.join("\n"));
       setStatus(`Arquivo carregado: ${file.name}.`);
     } catch {
@@ -114,11 +135,18 @@ export function ReconstituicaoPanel() {
         </label>
       </div>
       <textarea
-        rows={3}
+        rows={4}
         value={legsText}
         onChange={(e) => setLegsText(e.target.value)}
         className="w-full rounded border border-[#cbd5e1] bg-white p-1.5 font-mono text-[10.5px]"
       />
+      <div className="flex flex-wrap gap-3 rounded border border-[#cbd5e1] bg-white px-2.5 py-1.5 font-mono text-[10px] text-[#1e293b]">
+        <span>Perímetro cam.: <strong>{closure.totalDist.toFixed(4)} m</strong></span>
+        <span>ΔE: <strong>{closure.dE.toFixed(4)} m</strong></span>
+        <span>ΔN: <strong>{closure.dN.toFixed(4)} m</strong></span>
+        <span>Erro linear: <strong>{closure.linearErr.toFixed(4)} m</strong></span>
+        <span>Precisão: <strong>{closure.ratio}</strong></span>
+      </div>
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
