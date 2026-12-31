@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useProjectStore } from "@/store";
@@ -13,6 +13,7 @@ import { buildVerticesDelimited, downloadTextFile } from "@/lib/io/write-txt-csv
 import { buildPolygonDxf } from "@/lib/io/write-dxf";
 import { buildPolygonKml, buildSigRiDecimalPolygon } from "@/lib/io/write-kml-sigri";
 import { buildPolygonGeoJson } from "@/lib/io/write-geojson";
+import { buildPolygonShapefileZip, parseShpVertices } from "@/lib/io/shapefile";
 
 export function IoTransferPanel() {
   const points = useProjectStore((s) => s.points);
@@ -46,6 +47,10 @@ export function IoTransferPanel() {
     try {
       if (lower.endsWith(".geojson") || lower.endsWith(".json")) {
         applyParsed(parseGeoJsonVertices(text, utmZone), file.name);
+        return;
+      }
+      if (lower.endsWith(".shp")) {
+        applyParsed(parseShpVertices(await file.arrayBuffer()), file.name);
         return;
       }
       if (lower.endsWith(".xml")) {
@@ -128,6 +133,22 @@ export function IoTransferPanel() {
         </button>
         <button
           type="button"
+          onClick={() => {
+            const zip = buildPolygonShapefileZip(list, utmZone);
+            if (!zip) return;
+            const url = URL.createObjectURL(zip);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "perimetro-mapeagrotools-sirgas-" + utmZone + ".zip";
+            a.click();
+            URL.revokeObjectURL(url);
+          }}
+          className="cursor-pointer rounded border border-[#264653] bg-white px-2.5 py-1 font-semibold text-[#264653] hover:bg-[#e6eff2]"
+        >
+          Exportar Shapefile (.zip)
+        </button>
+        <button
+          type="button"
           onClick={() => downloadTextFile("sig-ri-onr.txt", buildSigRiDecimalPolygon(list, utmZone))}
           className="cursor-pointer rounded border border-[#1e9e54] bg-white px-2.5 py-1 font-semibold text-[#136c39] hover:bg-[#e6f6ec]"
         >
@@ -139,7 +160,7 @@ export function IoTransferPanel() {
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="file"
-            accept=".txt,.csv,.xml,.rw5,.dxf,.gpx,.kml,.geojson,.json"
+            accept=".txt,.csv,.xml,.rw5,.dxf,.shp,.gpx,.kml,.geojson,.json"
             onChange={(e) => handleFile(e.target.files?.[0])}
             className="text-[10.5px]"
           />
