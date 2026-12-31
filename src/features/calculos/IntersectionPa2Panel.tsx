@@ -5,6 +5,7 @@ import { useProjectStore } from "@/store";
 import type { CoordPoint } from "@/store/types";
 import { formatXY, formatZ } from "@/lib/geo/format";
 import {
+  computeExtendOrTrimVertex,
   computeLineIntersectionPt8,
   computeParallelVertexPa2,
 } from "@/features/calculos/virtual-geometry";
@@ -19,7 +20,7 @@ export function IntersectionPa2Panel() {
   const [idD, setIdD] = useState("");
   const [offsetM, setOffsetM] = useState("5.0000");
   const [status, setStatus] = useState(
-    "Selecione os vértices dos alinhamentos para gerar PT8 ou PA2."
+    "Selecione os vértices dos alinhamentos para gerar PT8, PA2, Estender ou Aparar (TRIM)."
   );
 
   const pick = (id: string, fallbackIdx: number) =>
@@ -55,12 +56,30 @@ export function IntersectionPa2Panel() {
     );
   };
 
+  const applyExtendOrTrim = (mode: "extend" | "trim") => {
+    if (!ptA || !ptB || !ptC || !ptD) return;
+    const hit = computeExtendOrTrimVertex(ptA, ptB, ptC, ptD, mode);
+    if (!hit) {
+      setStatus(
+        mode === "extend"
+          ? "O alinhamento AB não se estende além de B até a reta CD."
+          : "O segmento AB não cruza internamente o segmento CD para aparar (TRIM)."
+      );
+      return;
+    }
+    const updated: CoordPoint = { ...ptB, x: hit.x, y: hit.y, z: hit.z };
+    useProjectStore.setState({ points: { ...points, [ptB.id]: updated } });
+    setStatus(
+      `${mode === "extend" ? "Estendido" : "Aparado (TRIM)"} ${ptB.code}: E ${formatXY(hit.x)} m | N ${formatXY(hit.y)} m | Z ${formatZ(hit.z)} m.`
+    );
+  };
+
   if (list.length < 2) return null;
 
   return (
     <div className="mb-3 space-y-2 rounded border border-[#cfd8e3] bg-[#f4f7fa] p-3 text-[11px]">
       <div className="flex flex-wrap items-center gap-2 font-mono">
-        <strong className="font-sans text-[#1f2933]">Interseção PT8 / Paralelo PA2:</strong>
+        <strong className="font-sans text-[#1f2933]">PT8 / PA2 / Estender / Aparar:</strong>
         <label className="flex items-center gap-1">
           A
           <select value={ptA?.id ?? ""} onChange={(e) => setIdA(e.target.value)} className="rounded border border-[#cbd5e1] bg-white px-1.5 py-0.5">
@@ -114,6 +133,20 @@ export function IntersectionPa2Panel() {
           className="cursor-pointer rounded border border-[#1e9e54] bg-white px-2.5 py-1 font-semibold text-[#136c39] hover:bg-[#e6f6ec]"
         >
           Gerar paralelo PA2 (base AB em C)
+        </button>
+        <button
+          type="button"
+          onClick={() => applyExtendOrTrim("extend")}
+          className="cursor-pointer rounded border border-[#264653] bg-white px-2.5 py-1 font-semibold text-[#264653] hover:bg-[#e6eff2]"
+        >
+          Estender B até CD
+        </button>
+        <button
+          type="button"
+          onClick={() => applyExtendOrTrim("trim")}
+          className="cursor-pointer rounded border border-[#264653] bg-white px-2.5 py-1 font-semibold text-[#264653] hover:bg-[#e6eff2]"
+        >
+          Aparar (TRIM) B em CD
         </button>
       </div>
 
