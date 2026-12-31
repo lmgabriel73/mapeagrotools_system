@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useProjectStore } from "@/store";
 import type { CoordPoint } from "@/store/types";
 import { parseAngleOrBearingToAzimuth } from "@/lib/geo/bearing";
+import { extractMemorialLegs, legsToReconstituicaoLines } from "@/lib/io/read-memorial";
 import { downloadTextFile } from "@/lib/io/write-txt-csv";
 
 const DEFAULT_LEGS = [
@@ -15,6 +16,7 @@ const DEFAULT_LEGS = [
 
 export function ReconstituicaoPanel() {
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const memorialRef = useRef<HTMLInputElement | null>(null);
   const [startX, setStartX] = useState("778240.0000");
   const [startY, setStartY] = useState("7348285.6200");
   const [startZ, setStartZ] = useState("842.150");
@@ -118,6 +120,23 @@ export function ReconstituicaoPanel() {
     }
   };
 
+  const handleExtractMemorial = async (file?: File) => {
+    if (!file) return;
+    try {
+      const legs = extractMemorialLegs(await file.text());
+      if (legs.length === 0) {
+        setStatus(`Nenhum trecho de azimute/rumo e distância encontrado em ${file.name}.`);
+        return;
+      }
+      setLegsText(legsToReconstituicaoLines(legs));
+      setStatus(`${legs.length} trecho(s) extraído(s) de ${file.name}.`);
+    } catch {
+      setStatus(`Erro ao extrair memorial de ${file.name}.`);
+    } finally {
+      if (memorialRef.current) memorialRef.current.value = "";
+    }
+  };
+
   return (
     <div className="mb-3 space-y-2 rounded border border-[#cfd8e3] bg-[#f4f7fa] p-3 text-[11px]">
       <div className="flex flex-wrap gap-2 font-mono">
@@ -157,6 +176,13 @@ export function ReconstituicaoPanel() {
         </button>
         <button
           type="button"
+          onClick={() => memorialRef.current?.click()}
+          className="cursor-pointer rounded border border-[#1e9e54] bg-[#e6f6ec] px-2.5 py-1 font-semibold text-[#136c39]"
+        >
+          Extrair de memorial (.txt)
+        </button>
+        <button
+          type="button"
           onClick={handleDownload}
           className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]"
         >
@@ -169,6 +195,13 @@ export function ReconstituicaoPanel() {
         >
           Abrir .reconstituicao
         </button>
+        <input
+          ref={memorialRef}
+          type="file"
+          accept=".txt,.md"
+          onChange={(e) => handleExtractMemorial(e.target.files?.[0])}
+          className="hidden"
+        />
         <input
           ref={fileRef}
           type="file"
