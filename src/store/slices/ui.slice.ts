@@ -1,4 +1,5 @@
 ﻿import type { StateCreator } from "zustand";
+import type { BrazilUtmZone } from "@/lib/geo/utm-to-latlon";
 
 export type ModuleId =
 
@@ -21,13 +22,17 @@ export const MODULE_TABS: { id: ModuleId; label: string; complementary?: boolean
 export interface UiSlice {
   activeModule: ModuleId;
   activeTool: string;
+  utmZone: BrazilUtmZone;
   setActiveModule: (module: ModuleId) => void;
   setActiveTool: (tool: string) => void;
+  setUtmZone: (zone: BrazilUtmZone) => void;
 }
 
 export const createUiSlice: StateCreator<UiSlice> = (set) => ({
   activeModule: "desenho",
   activeTool: "Selecionar",
+  utmZone: "22S",
   setActiveModule: (activeModule) => set({ activeModule }),
   setActiveTool: (activeTool) => set({ activeTool }),
+  setUtmZone: (utmZone) => set({ utmZone }),
 });

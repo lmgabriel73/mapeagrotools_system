@@ -20,18 +20,19 @@ function formatErr(err: unknown, fallback: string): string {
 
 export function ProjectSyncBar() {
   const points = useProjectStore((s) => s.points);
+  const utmZone = useProjectStore((s) => s.utmZone);
+  const setUtmZone = useProjectStore((s) => s.setUtmZone);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [projectId, setProjectId] = useState<string | null>(null);
   const [name, setName] = useState("Fazenda Modelo");
-  const [utmZone, setUtmZone] = useState<BrazilUtmZone>("22S");
   const [status, setStatus] = useState("Pronto (local)");
 
   const handleSave = async () => {
     try {
       setStatus("Salvando...");
-      const id = await createOrSaveProject(name, Object.values(points), projectId);
+      const id = await createOrSaveProject(name, Object.values(points), utmZone, projectId);
       setProjectId(id);
-      setStatus(`Salvo (${id.slice(0, 8)})`);
+      setStatus(`Salvo (${id.slice(0, 8)} · ${utmZone})`);
     } catch (err) {
       setStatus(formatErr(err, "Erro ao salvar"));
     }
@@ -45,10 +46,10 @@ export function ProjectSyncBar() {
         setStatus("Nenhum projeto salvo");
         return;
       }
-      useProjectStore.setState({ points: loaded.points });
+      useProjectStore.setState({ points: loaded.points, utmZone: loaded.utmZone });
       setProjectId(loaded.id);
       setName(loaded.name);
-      setStatus(`Carregado: ${loaded.name}`);
+      setStatus(`Carregado: ${loaded.name} (${loaded.utmZone})`);
     } catch (err) {
       setStatus(formatErr(err, "Erro ao carregar"));
     }
@@ -67,9 +68,8 @@ export function ProjectSyncBar() {
       const data = parseGeoflux(await file.text());
       const map: Record<string, CoordPoint> = {};
       for (const pt of data.points) map[pt.id] = pt;
-      useProjectStore.setState({ points: map });
+      useProjectStore.setState({ points: map, utmZone: data.utmZone });
       setName(data.projectName);
-      setUtmZone(data.utmZone);
       setProjectId(null);
       setStatus(`Aberto: ${data.projectName} (${data.points.length} vértices, ${data.utmZone})`);
     } catch (err) {

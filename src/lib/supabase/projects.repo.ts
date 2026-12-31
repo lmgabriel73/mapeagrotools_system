@@ -1,6 +1,7 @@
 ﻿import { createClient } from "@supabase/supabase-js";
 import type { CoordPoint } from "@/store/types";
 import { normalizePolygon } from "@/lib/geo/normalize-polygon";
+import { BRAZIL_UTM_ZONES, type BrazilUtmZone } from "@/lib/geo/utm-to-latlon";
 
 export function getSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -14,6 +15,7 @@ export function getSupabaseClient() {
 export async function createOrSaveProject(
   name: string,
   points: CoordPoint[],
+  utmZone: BrazilUtmZone,
   existingId?: string | null
 ): Promise<string> {
   const supabase = getSupabaseClient();
@@ -22,11 +24,17 @@ export async function createOrSaveProject(
   if (!projectId) {
     const { data, error } = await supabase
       .from("projects")
-      .insert({ name, crs: "SIRGAS 2000", utm_zone: "22S" })
+      .insert({ name, crs: "SIRGAS 2000", utm_zone: utmZone })
       .select("id")
       .single();
     if (error) throw error;
     projectId = data.id as string;
+  } else {
+    const { error } = await supabase
+      .from("projects")
+      .update({ name, utm_zone: utmZone, updated_at: new Date().toISOString() })
+      .eq("id", projectId);
+    if (error) throw error;
   }
 
   const ordered = normalizePolygon(points);
@@ -52,12 +60,13 @@ export async function createOrSaveProject(
 export async function loadLatestProject(): Promise<{
   id: string;
   name: string;
+  utmZone: BrazilUtmZone;
   points: Record<string, CoordPoint>;
 } | null> {
   const supabase = getSupabaseClient();
   const { data: proj, error: pErr } = await supabase
     .from("projects")
-    .select("id, name")
+    .select("id, name, utm_zone")
     .order("updated_at", { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -69,6 +78,10 @@ export async function loadLatestProject(): Promise<{
     .select("id, code, x, y, z, method, confrontante")
     .eq("project_id", proj.id);
   if (vErr) throw vErr;
+
+  const validZone = BRAZIL_UTM_ZONES.includes(proj.utm_zone as BrazilUtmZone)
+    ? (proj.utm_zone as BrazilUtmZone)
+    : "22S";
 
   const map: Record<string, CoordPoint> = {};
   for (const v of verts ?? []) {
@@ -82,5 +95,5 @@ export async function loadLatestProject(): Promise<{
       confrontante: v.confrontante ?? undefined,
     };
   }
-  return { id: proj.id as string, name: proj.name as string, points: map };
+  return { id: proj.id as string, name: proj.name as string, utmZone: validZone, points: map };
 }

@@ -10,7 +10,8 @@ import { buildPolygonKml, buildSigRiDecimalPolygon } from "@/lib/io/write-kml-si
 
 export function IoTransferPanel() {
   const points = useProjectStore((s) => s.points);
-  const [zone, setZone] = useState<BrazilUtmZone>("22S");
+  const utmZone = useProjectStore((s) => s.utmZone);
+  const setUtmZone = useProjectStore((s) => s.setUtmZone);
   const [rawText, setRawText] = useState("");
   const [msg, setMsg] = useState("Pronto para importar ou exportar.");
 
@@ -38,8 +39,8 @@ export function IoTransferPanel() {
     <div className="mb-3 space-y-2.5 rounded border border-[#d7dde3] bg-[#f8fafc] p-3 text-[11px]">
       <div className="flex flex-wrap items-center gap-2">
         <select
-          value={zone}
-          onChange={(e) => setZone(e.target.value as BrazilUtmZone)}
+          value={utmZone}
+          onChange={(e) => setUtmZone(e.target.value as BrazilUtmZone)}
           className="rounded border border-[#cbd5e1] bg-white px-2 py-1 font-mono"
         >
           {BRAZIL_UTM_ZONES.map((z) => (
@@ -71,14 +72,14 @@ export function IoTransferPanel() {
         </button>
         <button
           type="button"
-          onClick={() => downloadTextFile("perimetro-mapeagrotools.kml", buildPolygonKml(list, zone), "application/vnd.google-earth.kml+xml")}
+          onClick={() => downloadTextFile("perimetro-mapeagrotools.kml", buildPolygonKml(list, utmZone), "application/vnd.google-earth.kml+xml")}
           className="cursor-pointer rounded border border-[#264653] bg-white px-2.5 py-1 font-semibold text-[#264653] hover:bg-[#e6eff2]"
         >
           Exportar KML
         </button>
         <button
           type="button"
-          onClick={() => downloadTextFile("sig-ri-onr.txt", buildSigRiDecimalPolygon(list, zone))}
+          onClick={() => downloadTextFile("sig-ri-onr.txt", buildSigRiDecimalPolygon(list, utmZone))}
           className="cursor-pointer rounded border border-[#1e9e54] bg-white px-2.5 py-1 font-semibold text-[#136c39] hover:bg-[#e6f6ec]"
         >
           Exportar SIG-RI (ONR)
