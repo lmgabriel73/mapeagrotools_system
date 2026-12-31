@@ -205,6 +205,22 @@ export function PolygonCadCanvas() {
     setCmdInput("");
   };
 
+    const handleExportSvg = () => {
+    const el = svgRef.current;
+    if (!el) return;
+    const clone = el.cloneNode(true) as SVGSVGElement;
+    clone.setAttribute("xmlns", "http://w3.org");
+    const svgText = new XMLSerializer().serializeToString(clone);
+    const blob = new Blob([svgText], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `vista-cad-sirgas-${utmZone}.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setCmdLog(`Vista exportada em vista-cad-sirgas-${utmZone}.svg.`);
+  };
+
   const selectedPt = ordered.find((p) => p.id === selectedId) ?? null;
   const gridStep = niceStep((width - pad * 2) / scale);
   const wLeft = toWorld(0, height).x;
@@ -229,7 +245,7 @@ export function PolygonCadCanvas() {
         <select value={utmZone} onChange={(e) => setUtmZone(e.target.value as BrazilUtmZone)} className="rounded border border-[#cbd5e1] bg-white px-1.5 py-0.5 font-mono">
           {BRAZIL_UTM_ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
         </select>
-        <button type="button" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); setCmdLog("Zoom estendido."); }} className="ml-auto cursor-pointer rounded border border-[#cbd5e1] bg-white px-2 py-0.5 text-[#1e293b]">Zoom Extensão</button>
+        <button type="button" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); setCmdLog("Zoom estendido."); }} className="ml-auto cursor-pointer rounded border border-[#cbd5e1] bg-white px-2 py-0.5 text-[#1e293b]">Zoom Extensão</button><button type="button" onClick={handleExportSvg} className="cursor-pointer rounded border border-[#264653] bg-white px-2 py-0.5 font-medium text-[#264653]">Exportar vista (.svg)</button>
       </div>
       <div className="flex min-h-[430px]">
         {showProps && (
