@@ -22,6 +22,7 @@ import { UrbanRenamePanel } from "@/features/documentos/urbano/UrbanRenamePanel"
 import { UrbanCurvePanel } from "@/features/documentos/urbano/UrbanCurvePanel";
 import { IoTransferPanel } from "@/features/exportar/IoTransferPanel";
 import { AccessRequestsPanel } from "@/features/configuracoes/AccessRequestsPanel";
+import { CollapsibleVerticesDrawer } from "@/components/shell/CollapsibleVerticesDrawer";
 import { VertexTableEditor } from "@/features/configuracoes/VertexTableEditor";
 import { RtkDeltaPanel } from "@/features/ajustamento-rtk/RtkDeltaPanel";
 import { MODULE_RIBBONS } from "@/features/registry";
@@ -78,7 +79,7 @@ export function WorkspaceView() {
         <IoTransferPanel />
       )}
       {activeModule === "configuracoes" && <AccessRequestsPanel />}
-      <VertexTableEditor />
+      <CollapsibleVerticesDrawer><VertexTableEditor /></CollapsibleVerticesDrawer>
     </main>
   );
 }
