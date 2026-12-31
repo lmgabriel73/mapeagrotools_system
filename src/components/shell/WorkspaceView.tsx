@@ -15,6 +15,7 @@ import { AnuenciaPanel } from "@/features/documentos/AnuenciaPanel";
 import { RequerimentoLaudoPanel } from "@/features/documentos/RequerimentoLaudoPanel";
 import { UrbanRenamePanel } from "@/features/documentos/urbano/UrbanRenamePanel";
 import { IoTransferPanel } from "@/features/exportar/IoTransferPanel";
+import { AccessRequestsPanel } from "@/features/configuracoes/AccessRequestsPanel";
 import { VertexTableEditor } from "@/features/configuracoes/VertexTableEditor";
 import { RtkDeltaPanel } from "@/features/ajustamento-rtk/RtkDeltaPanel";
 import { MODULE_RIBBONS } from "@/features/registry";
@@ -67,6 +68,7 @@ export function WorkspaceView() {
       {(activeModule === "importar" || activeModule === "exportar") && (
         <IoTransferPanel />
       )}
+      {activeModule === "configuracoes" && <AccessRequestsPanel />}
       <VertexTableEditor />
     </main>
   );
