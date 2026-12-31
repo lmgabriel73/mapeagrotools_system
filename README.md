@@ -1,4 +1,4 @@
-﻿# MapeagroTools — Engenharia e Agrimensura Rural
+# MapeagroTools — Engenharia e Agrimensura Rural
 
 Aplicação web/desktop em **Next.js + TypeScript + Zustand + Supabase** hospedada na **Vercel**, com estado compartilhado entre as **6 abas principais** (`DESENHO`, `IMPORTAR`, `EXPORTAR`, `SALA TÉCNICA`, `DOCUMENTOS` e `CONFIGURAÇÕES`) e os **3 módulos técnicos complementares** (`CÁLCULOS`, `AJUSTAMENTO RTK` e `RECONSTITUIÇÃO`).
 
@@ -13,6 +13,6 @@ Aplicação web/desktop em **Next.js + TypeScript + Zustand + Supabase** hospeda
 
 ## Execução local e deploy
 1. Instale as dependências com `npm install`.
-2. Configure `.env.local` a partir de `.env.example` com `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+2. Configure `.env.local` a partir de `.env.example` com `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `NEXT_PUBLIC_ADMIN_EMAIL`.
 3. Execute `supabase/schema.sql` no SQL Editor do Supabase (incluindo `GRANT` e políticas RLS).
 4. Rode `npm run dev` para uso local ou `npm run build` antes do push para deploy automático na Vercel.
