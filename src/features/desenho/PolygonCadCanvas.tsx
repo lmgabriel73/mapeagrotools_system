@@ -125,8 +125,6 @@ export function PolygonCadCanvas() {
       setPan({ x: panDragRef.current.px + dx, y: panDragRef.current.py + dy });
       return;
     }
-    const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect) return;
     const sx = ((e.clientX - rect.left) / rect.width) * width;
     const sy = ((e.clientY - rect.top) / rect.height) * height;
     const w = toWorld(sx, sy);
