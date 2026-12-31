@@ -3,11 +3,12 @@
 import { useState } from "react";
 import { useProjectStore } from "@/store";
 import type { CoordPoint } from "@/store/types";
+import { parseAngleOrBearingToAzimuth } from "@/lib/geo/bearing";
 import { downloadTextFile } from "@/lib/io/write-txt-csv";
 
 const DEFAULT_LEGS = [
-  "90.0;150.0000;Matr. 14.210",
-  "180.0;120.0000;Estrada Mun.",
+  "90°00'00\" NE;150.0000;Matr. 14.210",
+  "00°00'00\" SE;120.0000;Estrada Mun.",
   "270.0;150.0000;Matr. 9.845",
 ].join("\n");
 
@@ -16,7 +17,9 @@ export function ReconstituicaoPanel() {
   const [startY, setStartY] = useState("7348285.6200");
   const [startZ, setStartZ] = useState("842.150");
   const [legsText, setLegsText] = useState(DEFAULT_LEGS);
-  const [status, setStatus] = useState("Informe azimute (graus);distância (m);confrontante.");
+  const [status, setStatus] = useState(
+    "Informe azimute ou rumo (NE/SE/SW/NW/SO/NO);distância (m);confrontante."
+  );
 
   const buildVertices = (): CoordPoint[] => {
     let x = Number(startX.replace(",", ".")) || 0;
@@ -32,17 +35,24 @@ export function ReconstituicaoPanel() {
       .filter(Boolean);
 
     lines.forEach((line, i) => {
-      const [azRaw, distRaw, conf] = line.split(/[;\t,]/).map((c) => c.trim());
-      const az = Number((azRaw ?? "").replace(",", "."));
+      const [angRaw, distRaw, conf] = line.split(/[;\t,]/).map((c) => c.trim());
+      const az = parseAngleOrBearingToAzimuth(angRaw ?? "");
       const dist = Number((distRaw ?? "").replace(",", "."));
-      if (!Number.isFinite(az) || !Number.isFinite(dist) || dist <= 0) return;
+      if (az === null || !Number.isFinite(dist) || dist <= 0) return;
 
       pts[pts.length - 1].confrontante = conf || undefined;
       const rad = (az * Math.PI) / 180;
       x += Math.sin(rad) * dist;
       y += Math.cos(rad) * dist;
       const seq = String(i + 2).padStart(4, "0");
-      pts.push({ id: `rec-${i + 2}`, code: `REC-P-${seq}`, x, y, z, method: "PG9" });
+      pts.push({
+        id: `rec-${i + 2}`,
+        code: `REC-P-${seq}`,
+        x: Number(x.toFixed(4)),
+        y: Number(y.toFixed(4)),
+        z: Number(z.toFixed(3)),
+        method: "PG9",
+      });
     });
 
     return pts;
