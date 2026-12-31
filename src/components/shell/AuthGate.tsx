@@ -102,7 +102,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <button type="button" disabled={busy} onClick={handleReset} className="cursor-pointer underline underline-offset-2 hover:text-[#122d22] disabled:opacity-60">Esqueceu a senha?</button>
         </div>
         {msg && <p className="mb-4 w-full rounded-xl border border-[#1b4332]/25 bg-white/85 px-3 py-1.5 text-center font-mono text-[10.5px] text-[#1b4332]">{msg}</p>}
-        <button type="submit" disabled={busy} className="mb-7 h-11 w-56 cursor-pointer rounded-full bg-[#2d6342] text-sm font-semibold text-white hover:bg-[#234f34] disabled:opacity-60">Entrar</button>
+        <button type="submit" disabled={busy} className="mb-4 h-11 w-56 cursor-pointer rounded-full bg-[#2d6342] text-sm font-semibold text-white hover:bg-[#234f34] disabled:opacity-60">Entrar</button>
+        <p className="max-w-[260px] text-center text-[11px] leading-relaxed text-[#264637]/80">
+          Acesso restrito a usuários autorizados. Solicite a liberação ao administrador.
+        </p>
       </form>
     </div>
   );
