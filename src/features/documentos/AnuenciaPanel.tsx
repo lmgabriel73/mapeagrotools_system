@@ -1,10 +1,11 @@
-﻿"use client";
+"use client";
 
 import { useState } from "react";
 import { useProjectStore } from "@/store";
 import { computePolygonMetrics, formatDms } from "@/lib/geo/metrics";
 import { formatXY, formatZ } from "@/lib/geo/format";
 import { downloadTextFile } from "@/lib/io/write-txt-csv";
+import { buildAnuenciaCroquiSvg } from "@/features/documentos/anuencia-croqui";
 
 export function AnuenciaPanel() {
   const points = useProjectStore((s) => s.points);
@@ -20,6 +21,10 @@ export function AnuenciaPanel() {
   const activeConf = confrontantes.includes(selected)
     ? selected
     : confrontantes[0] ?? "";
+
+  const slug =
+    activeConf.toLowerCase().replace(/[^a-z0-9]+/gi, "-") || "confrontante";
+  const croquiSvg = buildAnuenciaCroquiSvg(ordered, segments, activeConf, utmZone);
 
   const buildTermo = () => {
     if (ordered.length < 3 || !activeConf) {
@@ -57,7 +62,6 @@ export function AnuenciaPanel() {
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(preview);
-      setCopiedMsg("Termo copiado.");
     } catch {
       const ta = document.createElement("textarea");
       ta.value = preview;
@@ -65,8 +69,8 @@ export function AnuenciaPanel() {
       ta.select();
       document.execCommand("copy");
       document.body.removeChild(ta);
-      setCopiedMsg("Termo copiado.");
     }
+    setCopiedMsg("Termo copiado.");
   };
 
   return (
@@ -83,9 +87,7 @@ export function AnuenciaPanel() {
         >
           {confrontantes.length === 0 && <option value="">Sem confrontantes</option>}
           {confrontantes.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
+            <option key={c} value={c}>{c}</option>
           ))}
         </select>
         <button
@@ -97,18 +99,34 @@ export function AnuenciaPanel() {
         </button>
         <button
           type="button"
-          onClick={() => {
-            const slug = activeConf.toLowerCase().replace(/[^a-z0-9]+/gi, "-") || "confrontante";
-            downloadTextFile(`termo-anuencia-${slug}.txt`, preview);
-          }}
+          onClick={() => downloadTextFile(`termo-anuencia-${slug}.txt`, preview)}
           className="cursor-pointer rounded bg-[#264653] px-2.5 py-1 font-semibold text-white hover:bg-[#1d3540]"
         >
           Baixar termo (.txt)
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            downloadTextFile(
+              `croqui-anuencia-${slug}.svg`,
+              croquiSvg,
+              "image/svg+xml;charset=utf-8"
+            )
+          }
+          className="cursor-pointer rounded border border-[#1e9e54] bg-white px-2.5 py-1 font-semibold text-[#136c39] hover:bg-[#e6f6ec]"
+        >
+          Baixar croqui (.svg)
         </button>
         {copiedMsg && (
           <span className="font-mono text-[10px] text-[#475569]">{copiedMsg}</span>
         )}
       </div>
+      {ordered.length >= 3 && activeConf && (
+        <div
+          className="overflow-x-auto rounded border border-[#cbd5e1] bg-white p-1"
+          dangerouslySetInnerHTML={{ __html: croquiSvg }}
+        />
+      )}
       <textarea
         readOnly
         rows={6}
