@@ -1,5 +1,6 @@
-﻿"use client";
+"use client";
 
+import { DesenhoImportarRibbon } from "@/components/shell/DesenhoImportarRibbon";
 import { useProjectStore } from "@/store";
 import { MODULE_RIBBONS } from "@/features/registry";
 
@@ -17,6 +18,10 @@ export function Ribbon() {
         t.subitems?.some((sub) => `${t.label} > ${sub}` === activeTool)
     );
 
+  if (activeModule === "desenho" || activeModule === "importar") {
+    return <DesenhoImportarRibbon mode={activeModule} />;
+  }
+
   return (
     <div className="border-b border-[#d7dde3] bg-[#f8f9fa]">
       <nav className="flex items-stretch gap-3 overflow-x-auto px-3 py-1.5">
@@ -30,7 +35,11 @@ export function Ribbon() {
                 const selected =
                   activeTool === tool.label ||
                   activeTool.startsWith(`${tool.label} > `);
-                return (
+                if (activeModule === "desenho" || activeModule === "importar") {
+    return <DesenhoImportarRibbon mode={activeModule} />;
+  }
+
+  return (
                   <button
                     key={tool.label}
                     type="button"
@@ -64,7 +73,11 @@ export function Ribbon() {
           {activeEntry.subitems?.map((sub) => {
             const fullKey = `${activeEntry.label} > ${sub}`;
             const subActive = activeTool === fullKey;
-            return (
+            if (activeModule === "desenho" || activeModule === "importar") {
+    return <DesenhoImportarRibbon mode={activeModule} />;
+  }
+
+  return (
               <button
                 key={sub}
                 type="button"

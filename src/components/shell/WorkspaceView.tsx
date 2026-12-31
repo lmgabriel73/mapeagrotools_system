@@ -52,7 +52,7 @@ export function WorkspaceView() {
       <ProjectSyncBar />
       <ValidationSummary />
 
-      {activeModule === "desenho" && (<><DesenhoImportarRibbon mode="desenho" /><CadSideToolbar /><PolygonCadCanvas /></>)}
+      {activeModule === "desenho" && (<><CadSideToolbar /><PolygonCadCanvas /></>)}
       {activeModule === "sala-tecnica" && (
         <>
           <GlebaSplitPanel />
