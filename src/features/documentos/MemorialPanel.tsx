@@ -9,8 +9,8 @@ import { buildSigefPerimeterTableXml } from "@/lib/io/write-ods-xml";
 
 export function MemorialPanel() {
   const points = useProjectStore((s) => s.points);
-  const [imovel, setImovel] = useState("Fazenda Modelo");
-  const [municipio, setMunicipio] = useState("Itapeva - SP");
+  const cadastro = useProjectStore((s) => s.cadastro);
+  const updateCadastro = useProjectStore((s) => s.updateCadastro);
   const [sheetName, setSheetName] = useState("perimetro_1");
   const list = Object.values(points);
   const { ordered, areaM2, areaHa, perimeterM, segments } = computePolygonMetrics(list);
@@ -29,7 +29,8 @@ export function MemorialPanel() {
 
     return [
       "MEMORIAL DESCRITIVO — SIRGAS 2000",
-      `Imóvel: ${imovel} | Município: ${municipio}`,
+      `Imóvel: ${cadastro.imovel} | Matrícula: ${cadastro.matricula || "-"} | Município: ${cadastro.municipio}`,
+      `Proprietário: ${cadastro.proprietario || "-"} | RT: ${cadastro.rtNome || "-"} (${cadastro.rtRegistro || "-"})`,
       `Área: ${formatXY(areaM2)} m² (${formatXY(areaHa)} ha) | Perímetro: ${formatXY(perimeterM)} m`,
       "",
       `Inicia-se a descrição deste perímetro no vértice ${start.code} ` +
@@ -66,16 +67,35 @@ export function MemorialPanel() {
       <div className="flex flex-wrap items-end gap-2">
         <label className="flex flex-col">
           Imóvel
-          <input value={imovel} onChange={(e) => setImovel(e.target.value)} className="mt-0.5 w-44 rounded border border-[#cbd5e1] bg-white px-2 py-0.5" />
+          <input value={cadastro.imovel} onChange={(e) => updateCadastro({ imovel: e.target.value })} className="mt-0.5 w-40 rounded border border-[#cbd5e1] bg-white px-2 py-0.5" />
+        </label>
+        <label className="flex flex-col">
+          Matrícula
+          <input value={cadastro.matricula} onChange={(e) => updateCadastro({ matricula: e.target.value })} className="mt-0.5 w-24 rounded border border-[#cbd5e1] bg-white px-2 py-0.5" />
         </label>
         <label className="flex flex-col">
           Município / UF
-          <input value={municipio} onChange={(e) => setMunicipio(e.target.value)} className="mt-0.5 w-36 rounded border border-[#cbd5e1] bg-white px-2 py-0.5" />
+          <input value={cadastro.municipio} onChange={(e) => updateCadastro({ municipio: e.target.value })} className="mt-0.5 w-32 rounded border border-[#cbd5e1] bg-white px-2 py-0.5" />
+        </label>
+        <label className="flex flex-col">
+          Proprietário
+          <input value={cadastro.proprietario} onChange={(e) => updateCadastro({ proprietario: e.target.value })} className="mt-0.5 w-40 rounded border border-[#cbd5e1] bg-white px-2 py-0.5" />
+        </label>
+        <label className="flex flex-col">
+          RT
+          <input value={cadastro.rtNome} onChange={(e) => updateCadastro({ rtNome: e.target.value })} className="mt-0.5 w-36 rounded border border-[#cbd5e1] bg-white px-2 py-0.5" />
+        </label>
+        <label className="flex flex-col font-mono">
+          CREA / CFT
+          <input value={cadastro.rtRegistro} onChange={(e) => updateCadastro({ rtRegistro: e.target.value })} className="mt-0.5 w-28 rounded border border-[#cbd5e1] bg-white px-2 py-0.5" />
         </label>
         <label className="flex flex-col font-mono">
           Aba ODS
-          <input value={sheetName} onChange={(e) => setSheetName(e.target.value)} className="mt-0.5 w-28 rounded border border-[#cbd5e1] bg-white px-2 py-0.5" />
+          <input value={sheetName} onChange={(e) => setSheetName(e.target.value)} className="mt-0.5 w-24 rounded border border-[#cbd5e1] bg-white px-2 py-0.5" />
         </label>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
         <button
           type="button"
           onClick={() => downloadTextFile("memorial-descritivo.txt", preview)}
@@ -106,7 +126,7 @@ export function MemorialPanel() {
       </div>
       <textarea
         readOnly
-        rows={5}
+        rows={6}
         value={preview}
         className="w-full rounded border border-[#cbd5e1] bg-white p-2 font-mono text-[10.5px]"
       />
