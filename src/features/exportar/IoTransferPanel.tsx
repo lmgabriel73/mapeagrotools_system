@@ -5,6 +5,7 @@ import { useProjectStore } from "@/store";
 import { BRAZIL_UTM_ZONES, type BrazilUtmZone } from "@/lib/geo/utm-to-latlon";
 import { parseVerticesText } from "@/lib/io/read-txt-csv";
 import { parseGeoJsonVertices, parseKmlVertices } from "@/lib/io/read-kml-geojson";
+import { parseDxfVertices } from "@/lib/io/read-dxf";
 import { buildVerticesDelimited, downloadTextFile } from "@/lib/io/write-txt-csv";
 import { buildPolygonDxf } from "@/lib/io/write-dxf";
 import { buildPolygonKml, buildSigRiDecimalPolygon } from "@/lib/io/write-kml-sigri";
@@ -42,6 +43,10 @@ export function IoTransferPanel() {
     try {
       if (lower.endsWith(".geojson") || lower.endsWith(".json")) {
         applyParsed(parseGeoJsonVertices(text, utmZone), file.name);
+        return;
+      }
+      if (lower.endsWith(".dxf")) {
+        applyParsed(parseDxfVertices(text), file.name);
         return;
       }
       if (lower.endsWith(".kml")) {
@@ -119,7 +124,7 @@ export function IoTransferPanel() {
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="file"
-            accept=".txt,.csv,.kml,.geojson,.json"
+            accept=".txt,.csv,.dxf,.kml,.geojson,.json"
             onChange={(e) => handleFile(e.target.files?.[0])}
             className="text-[10.5px]"
           />
@@ -143,3 +148,4 @@ export function IoTransferPanel() {
     </div>
   );
 }
+
