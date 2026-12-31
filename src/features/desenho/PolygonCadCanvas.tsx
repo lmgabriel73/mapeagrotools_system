@@ -9,6 +9,7 @@ import { formatXY, formatZ } from "@/lib/geo/format";
 import { useEffect } from "react";
 import { buildCirclePoints, buildOffsetPa1Points, buildRectanglePoints, clonePointsMap } from "@/features/desenho/cad-actions";
 import type { CadActionType } from "@/features/desenho/cad-events";
+import { VertexTableEditor } from "@/features/configuracoes/VertexTableEditor";
 
 function niceStep(span: number): number {
   const raw = Math.max(span / 4, 1);
@@ -33,6 +34,7 @@ export function PolygonCadCanvas() {
   const [ortho, setOrtho] = useState(false);
   const [showExt, setShowExt] = useState(true);
   const [showProps, setShowProps] = useState(true);
+  const [showVerts, setShowVerts] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const panDragRef = useRef<{ sx: number; sy: number; px: number; py: number } | null>(null);
@@ -337,15 +339,38 @@ export function PolygonCadCanvas() {
         <button type="button" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); setCmdLog("Zoom estendido."); }} className="ml-auto cursor-pointer rounded border border-[#cbd5e1] bg-white px-2 py-0.5 text-[#1e293b]">Zoom Extensão</button><button type="button" onClick={handleExportSvg} className="cursor-pointer rounded border border-[#264653] bg-white px-2 py-0.5 font-medium text-[#264653]">Exportar vista (.svg)</button>
       </div>
             <div className="flex min-h-[430px]">
-        <button
-          type="button"
-          onClick={() => setShowProps((v) => !v)}
-          title="Recolher ou expandir PROPRIEDADES"
-          className="flex w-6 shrink-0 cursor-pointer items-center justify-center border-r border-[#14532d] bg-[#1e9e54] text-[10px] font-bold tracking-widest text-white hover:bg-[#178244] select-none"
-          style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
-        >
-          PROPRIEDADES
-        </button>
+        <div className="flex w-6 shrink-0 flex-col border-r border-[#14532d] bg-[#1e9e54] select-none">
+          <button
+            type="button"
+            onClick={() => {
+              setShowProps((v) => !v);
+              setShowVerts(false);
+            }}
+            title="Recolher ou expandir PROPRIEDADES"
+            className={`flex flex-1 cursor-pointer items-center justify-center border-b border-[#14532d] text-[10px] font-bold tracking-widest text-white ${showProps ? "bg-[#14532d]" : "hover:bg-[#178244]"}`}
+            style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+          >
+            PROPRIEDADES
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowVerts((v) => !v);
+              setShowProps(false);
+            }}
+            title="Recolher ou expandir VÉRTICES (+ Adicionar vértice)"
+            className={`flex flex-1 cursor-pointer items-center justify-center text-[10px] font-bold tracking-widest text-white ${showVerts ? "bg-[#14532d]" : "hover:bg-[#178244]"}`}
+            style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+          >
+            VÉRTICES
+          </button>
+        </div>
+        {showVerts && (
+          <aside className="max-h-[430px] w-80 shrink-0 overflow-auto border-r border-[#cbd5e1] bg-[#f8fafc] p-2 text-[10.5px]">
+            <div className="mb-1.5 bg-[#1b3146] px-2 py-1 font-bold tracking-wide text-white">VÉRTICES</div>
+            <VertexTableEditor />
+          </aside>
+        )}
         {showProps && (
           <aside className="w-56 shrink-0 border-r border-[#cbd5e1] bg-[#f8fafc] text-[10.5px]">
             <div className="bg-[#1b3146] px-2.5 py-1.5 font-bold tracking-wide text-white">PROPRIEDADES</div>
