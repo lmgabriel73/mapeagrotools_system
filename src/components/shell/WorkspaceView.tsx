@@ -1,0 +1,59 @@
+﻿"use client";
+
+import { useProjectStore } from "@/store";
+import { ProjectSyncBar } from "@/components/shell/ProjectSyncBar";
+import { ValidationSummary } from "@/features/sala-tecnica/ValidationSummary";
+import { TechnicalSheetPanel } from "@/features/sala-tecnica/TechnicalSheetPanel";
+import { PolygonCadCanvas } from "@/features/desenho/PolygonCadCanvas";
+import { VirtualVertexPanel } from "@/features/calculos/VirtualVertexPanel";
+import { ReconstituicaoPanel } from "@/features/reconstituicao/ReconstituicaoPanel";
+import { MemorialPanel } from "@/features/documentos/MemorialPanel";
+import { UrbanRenamePanel } from "@/features/documentos/urbano/UrbanRenamePanel";
+import { IoTransferPanel } from "@/features/exportar/IoTransferPanel";
+import { VertexTableEditor } from "@/features/configuracoes/VertexTableEditor";
+import { RtkDeltaPanel } from "@/features/ajustamento-rtk/RtkDeltaPanel";
+import { MODULE_RIBBONS } from "@/features/registry";
+
+export function WorkspaceView() {
+  const activeModule = useProjectStore((s) => s.activeModule);
+  const activeTool = useProjectStore((s) => s.activeTool);
+  const groups = MODULE_RIBBONS[activeModule];
+
+  return (
+    <main className="overflow-y-auto bg-white p-4">
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e6ebef] pb-2">
+        <div>
+          <h1 className="text-sm font-bold text-[#1f2933]">
+            MapeagroTools — Engenharia e Agrimensura Rural
+          </h1>
+          <p className="text-xs text-[#5c6873]">
+            Módulo: <strong>{activeModule.toUpperCase()}</strong> | Ferramenta:{" "}
+            <strong>{activeTool}</strong>
+          </p>
+        </div>
+        <span className="rounded bg-[#eef2f6] px-2 py-0.5 font-mono text-[10.5px] text-[#334155]">
+          {groups.length} grupos ativos no estado compartilhado
+        </span>
+      </div>
+
+      <ProjectSyncBar />
+      <ValidationSummary />
+
+      {activeModule === "desenho" && <PolygonCadCanvas />}
+      {activeModule === "sala-tecnica" && <TechnicalSheetPanel />}
+      {activeModule === "calculos" && <VirtualVertexPanel />}
+      {activeModule === "reconstituicao" && <ReconstituicaoPanel />}
+      {activeModule === "documentos" && (
+        <>
+          <UrbanRenamePanel />
+          <MemorialPanel />
+        </>
+      )}
+      {activeModule === "ajustamento-rtk" && <RtkDeltaPanel />}
+      {(activeModule === "importar" || activeModule === "exportar") && (
+        <IoTransferPanel />
+      )}
+      <VertexTableEditor />
+    </main>
+  );
+}

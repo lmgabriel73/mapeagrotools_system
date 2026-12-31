@@ -1,0 +1,10 @@
+﻿{
+  "editor.formatOnSave": true,
+  "explorer.compactFolders": true,
+  "workbench.editor.labelFormat": "short",
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
+  "files.exclude": {
+    "**/.next": true,
+    "**/node_modules": true
+  }
+}
