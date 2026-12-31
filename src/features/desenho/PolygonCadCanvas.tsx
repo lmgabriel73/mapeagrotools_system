@@ -6,6 +6,9 @@ import type { CoordPoint } from "@/store/types";
 import { BRAZIL_UTM_ZONES, type BrazilUtmZone } from "@/lib/geo/utm-to-latlon";
 import { azimuthDegrees, computePolygonMetrics, formatDms } from "@/lib/geo/metrics";
 import { formatXY, formatZ } from "@/lib/geo/format";
+import { useEffect } from "react";
+import { buildCirclePoints, buildOffsetPa1Points, buildRectanglePoints, clonePointsMap } from "@/features/desenho/cad-actions";
+import type { CadActionType } from "@/features/desenho/cad-events";
 
 function niceStep(span: number): number {
   const raw = Math.max(span / 4, 1);
@@ -221,6 +224,92 @@ export function PolygonCadCanvas() {
     setCmdLog(`Vista exportada em vista-cad-sirgas-${utmZone}.svg.`);
   };
 
+    const [hatchOn, setHatchOn] = useState(true);
+  const undoRef = useRef<Array<Record<string, CoordPoint>>>([]);
+  const redoRef = useRef<Array<Record<string, CoordPoint>>>([]);
+  const clipRef = useRef<Record<string, CoordPoint> | null>(null);
+
+  useEffect(() => {
+    const pushUndo = (curr: Record<string, CoordPoint>) => {
+      undoRef.current = [...undoRef.current.slice(-24), clonePointsMap(curr)];
+      redoRef.current = [];
+    };
+    const onCadAction = (ev: Event) => {
+      const action = (ev as CustomEvent<CadActionType>).detail;
+      const curr = useProjectStore.getState().points;
+      const arr = Object.values(curr);
+      const cx = arr.length ? arr.reduce((a, b) => a + b.x, 0) / arr.length : 778240;
+      const cy = arr.length ? arr.reduce((a, b) => a + b.y, 0) / arr.length : 7348285.62;
+      const cz = arr[0]?.z ?? 842.15;
+
+      if (action === "osnap-toggle") {
+        setOsnap((v) => !v);
+        setCmdLog("OSNAP alternado.");
+      } else if (action === "zoom-ext" || action === "regen") {
+        setZoom(1);
+        setPan({ x: 0, y: 0 });
+        setCmdLog("Zoom estendido e desenho regenerado.");
+      } else if (action === "hachura") {
+        setHatchOn((v) => !v);
+        setCmdLog("Preenchimento (hachura) alternado.");
+      } else if (action === "offset") {
+        const off = buildOffsetPa1Points(arr, 5);
+        if (Object.keys(off).length > 0) {
+          pushUndo(curr);
+          useProjectStore.setState({ points: { ...curr, ...off } });
+          setCmdLog("Offset PA1 de 5.0000 m aplicado.");
+        }
+      } else if (action === "retangulo") {
+        pushUndo(curr);
+        useProjectStore.setState({ points: buildRectanglePoints(cx, cy, cz) });
+        setCmdLog("Retângulo 80.0000 x 50.0000 m gerado.");
+      } else if (action === "circulo") {
+        pushUndo(curr);
+        useProjectStore.setState({ points: buildCirclePoints(cx, cy, cz) });
+        setCmdLog("Círculo R = 30.0000 m (12 vértices) gerado.");
+      } else if (action === "copiar-original") {
+        clipRef.current = clonePointsMap(curr);
+        setCmdLog(`${arr.length} vértice(s) copiado(s) com coordenadas originais.`);
+      } else if (action === "colar-original" && clipRef.current) {
+        pushUndo(curr);
+        useProjectStore.setState({ points: clonePointsMap(clipRef.current) });
+        setCmdLog("Vértices colados nas coordenadas originais.");
+      } else if (action === "salvar" || action === "salvar-como") {
+        const blob = new Blob([JSON.stringify({ utmZone, points: curr }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "projeto.geoflux";
+        a.click();
+        URL.revokeObjectURL(url);
+        setCmdLog("Projeto salvo em projeto.geoflux.");
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey && e.key.toLowerCase() === "z" && undoRef.current.length > 0) {
+        e.preventDefault();
+        const curr = useProjectStore.getState().points;
+        redoRef.current = [...redoRef.current, clonePointsMap(curr)];
+        const prev = undoRef.current.pop()!;
+        useProjectStore.setState({ points: prev });
+        setCmdLog("Ação desfeita (Ctrl+Z).");
+      } else if (e.ctrlKey && e.key.toLowerCase() === "y" && redoRef.current.length > 0) {
+        e.preventDefault();
+        const curr = useProjectStore.getState().points;
+        undoRef.current = [...undoRef.current, clonePointsMap(curr)];
+        const next = redoRef.current.pop()!;
+        useProjectStore.setState({ points: next });
+        setCmdLog("Ação refeita (Ctrl+Y).");
+      }
+    };
+    window.addEventListener("mapeagro:cad-action", onCadAction);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mapeagro:cad-action", onCadAction);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [utmZone]);
+
   const selectedPt = ordered.find((p) => p.id === selectedId) ?? null;
   const gridStep = niceStep((width - pad * 2) / scale);
   const wLeft = toWorld(0, height).x;
@@ -289,7 +378,7 @@ export function PolygonCadCanvas() {
               const { sy } = toScreen(midX, gy);
               return <line key={`gy-${gy}`} x1={0} y1={sy} x2={width} y2={sy} stroke="#e2e8f0" strokeWidth="1" />;
             })}
-            {ordered.length >= 3 && <polygon points={polyPoints} fill="rgba(30, 158, 84, 0.05)" stroke="#334155" strokeWidth="1.4" />}
+            {ordered.length >= 3 && <polygon points={polyPoints} fill={hatchOn ? "rgba(30, 158, 84, 0.06)" : "none"} stroke="#334155" strokeWidth="1.4" />}
             {showExt && ordered.map((pt, i) => {
               const next = ordered[(i + 1) % ordered.length];
               if (!next || ordered.length < 2) return null;
