@@ -366,8 +366,8 @@ export function PolygonCadCanvas() {
           </button>
         </div>
         {showVerts && (
-          <aside className="max-h-[430px] w-80 shrink-0 overflow-auto border-r border-[#cbd5e1] bg-[#f8fafc] p-2 text-[10.5px]">
-            <div className="mb-1.5 bg-[#1b3146] px-2 py-1 font-bold tracking-wide text-white">VÉRTICES</div>
+          <aside className="h-[430px] w-80 shrink-0 overflow-x-auto overflow-y-scroll border-r border-[#cbd5e1] bg-[#f8fafc] p-2 text-[10.5px]">
+            <div className="sticky top-0 z-10 mb-1.5 bg-[#1b3146] px-2 py-1 font-bold tracking-wide text-white">VÉRTICES</div>
             <VertexTableEditor />
           </aside>
         )}
