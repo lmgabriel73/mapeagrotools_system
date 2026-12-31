@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 
 import { useProjectStore } from "@/store";
+import { AuthBar } from "@/components/shell/AuthBar";
 import { ProjectSyncBar } from "@/components/shell/ProjectSyncBar";
 import { ValidationSummary } from "@/features/sala-tecnica/ValidationSummary";
 import { TechnicalSheetPanel } from "@/features/sala-tecnica/TechnicalSheetPanel";
@@ -40,6 +41,7 @@ export function WorkspaceView() {
         </span>
       </div>
 
+      <AuthBar />
       <ProjectSyncBar />
       <ValidationSummary />
 

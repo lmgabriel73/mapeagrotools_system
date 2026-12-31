@@ -1,4 +1,4 @@
-﻿import { createClient } from "@supabase/supabase-js";
+import { getSupabaseClient } from "@/lib/supabase/client";
 import type { CoordPoint } from "@/store/types";
 import type { CadastroData } from "@/store/slices/cadastro.slice";
 import { normalizePolygon } from "@/lib/geo/normalize-polygon";
@@ -10,14 +10,6 @@ export interface SavedProjectMeta {
   utmZone: BrazilUtmZone;
 }
 
-export function getSupabaseClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) {
-    throw new Error("Defina NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_ANON_KEY no .env.local");
-  }
-  return createClient(url, key);
-}
 
 function toValidZone(raw: unknown): BrazilUtmZone {
   return BRAZIL_UTM_ZONES.includes(raw as BrazilUtmZone) ? (raw as BrazilUtmZone) : "22S";
@@ -36,7 +28,7 @@ export async function createOrSaveProject(
   if (!projectId) {
     const { data, error } = await supabase
       .from("projects")
-      .insert({ name, crs: "SIRGAS 2000", utm_zone: utmZone, cadastro: cadastro ?? null })
+      .insert({ name, crs: "SIRGAS 2000", utm_zone: utmZone, cadastro: cadastro ?? null, user_id: (await supabase.auth.getUser()).data.user?.id })
       .select("id")
       .single();
     if (error) throw error;
