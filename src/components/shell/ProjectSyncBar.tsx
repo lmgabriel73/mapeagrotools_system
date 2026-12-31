@@ -25,6 +25,8 @@ export function ProjectSyncBar() {
   const points = useProjectStore((s) => s.points);
   const utmZone = useProjectStore((s) => s.utmZone);
   const setUtmZone = useProjectStore((s) => s.setUtmZone);
+  const cadastro = useProjectStore((s) => s.cadastro);
+  const updateCadastro = useProjectStore((s) => s.updateCadastro);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [projectId, setProjectId] = useState<string | null>(null);
   const [savedList, setSavedList] = useState<SavedProjectMeta[]>([]);
@@ -98,7 +100,7 @@ export function ProjectSyncBar() {
 
   const handleExportGeoflux = () => {
     const safeSlug = name.trim().toLowerCase().replace(/[^a-z0-9]+/gi, "-") || "projeto";
-    const content = serializeGeoflux(name, Object.values(points), utmZone);
+    const content = serializeGeoflux(name, Object.values(points), utmZone, cadastro);
     downloadTextFile(`${safeSlug}.geoflux`, content, "application/json;charset=utf-8");
     setStatus(`Exportado: ${safeSlug}.geoflux (${utmZone})`);
   };
@@ -110,6 +112,7 @@ export function ProjectSyncBar() {
       const map: Record<string, CoordPoint> = {};
       for (const pt of data.points) map[pt.id] = pt;
       useProjectStore.setState({ points: map, utmZone: data.utmZone });
+      if (data.cadastro) updateCadastro(data.cadastro);
       setName(data.projectName);
       setProjectId(null);
       setStatus(`Aberto: ${data.projectName} (${data.points.length} vértices, ${data.utmZone})`);

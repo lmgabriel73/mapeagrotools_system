@@ -1,4 +1,5 @@
 ﻿import type { CoordPoint } from "@/store/types";
+import type { CadastroData } from "@/store/slices/cadastro.slice";
 import { normalizePolygon } from "@/lib/geo/normalize-polygon";
 import { BRAZIL_UTM_ZONES, type BrazilUtmZone } from "@/lib/geo/utm-to-latlon";
 
@@ -9,13 +10,15 @@ export interface GeofluxFile {
   crs: "SIRGAS 2000";
   utmZone: BrazilUtmZone;
   savedAt: string;
+  cadastro?: Partial<CadastroData>;
   points: CoordPoint[];
 }
 
 export function serializeGeoflux(
   projectName: string,
   points: CoordPoint[],
-  utmZone: BrazilUtmZone = "22S"
+  utmZone: BrazilUtmZone = "22S",
+  cadastro?: CadastroData
 ): string {
   const ordered = normalizePolygon(points).map((pt) => ({
     ...pt,
@@ -31,6 +34,7 @@ export function serializeGeoflux(
     crs: "SIRGAS 2000",
     utmZone,
     savedAt: new Date().toISOString(),
+    cadastro,
     points: ordered,
   };
 
@@ -70,6 +74,7 @@ export function parseGeoflux(raw: string): GeofluxFile {
     crs: "SIRGAS 2000",
     utmZone: validZone,
     savedAt: parsed.savedAt ? String(parsed.savedAt) : new Date().toISOString(),
+    cadastro: parsed.cadastro && typeof parsed.cadastro === "object" ? parsed.cadastro : undefined,
     points: normalizePolygon(cleanPoints),
   };
 }
