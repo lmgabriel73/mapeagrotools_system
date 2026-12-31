@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useProjectStore } from "@/store";
 import { formatXY, formatZ } from "@/lib/geo/format";
@@ -21,6 +21,7 @@ export function StatusBar() {
           E: {formatXY(first.x)} m | N: {formatXY(first.y)} m | Z: {formatZ(first.z)} m
         </span>
       )}
-    </footer>
+      <span className="font-mono text-[10px] text-[#334155]"><strong>REGRAS GLOBAIS:</strong> CRS: SIRGAS 2000 | Início: Mais ao norte (oeste) | Orientação: Sentido horário | X/Y: 4 casas decimais | Z: 3 casas decimais</span>
+</footer>
   );
 }

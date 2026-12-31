@@ -336,7 +336,16 @@ export function PolygonCadCanvas() {
         </select>
         <button type="button" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); setCmdLog("Zoom estendido."); }} className="ml-auto cursor-pointer rounded border border-[#cbd5e1] bg-white px-2 py-0.5 text-[#1e293b]">Zoom Extensão</button><button type="button" onClick={handleExportSvg} className="cursor-pointer rounded border border-[#264653] bg-white px-2 py-0.5 font-medium text-[#264653]">Exportar vista (.svg)</button>
       </div>
-      <div className="flex min-h-[430px]">
+            <div className="flex min-h-[430px]">
+        <button
+          type="button"
+          onClick={() => setShowProps((v) => !v)}
+          title="Recolher ou expandir PROPRIEDADES"
+          className="flex w-6 shrink-0 cursor-pointer items-center justify-center border-r border-[#14532d] bg-[#1e9e54] text-[10px] font-bold tracking-widest text-white hover:bg-[#178244] select-none"
+          style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+        >
+          PROPRIEDADES
+        </button>
         {showProps && (
           <aside className="w-56 shrink-0 border-r border-[#cbd5e1] bg-[#f8fafc] text-[10.5px]">
             <div className="bg-[#1b3146] px-2.5 py-1.5 font-bold tracking-wide text-white">PROPRIEDADES</div>
