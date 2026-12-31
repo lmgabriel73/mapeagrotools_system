@@ -17,6 +17,7 @@ import { AnuenciaPanel } from "@/features/documentos/AnuenciaPanel";
 import { RequerimentoLaudoPanel } from "@/features/documentos/RequerimentoLaudoPanel";
 import { DispensaAssinaturaPanel } from "@/features/documentos/DispensaAssinaturaPanel";
 import { UrbanRenamePanel } from "@/features/documentos/urbano/UrbanRenamePanel";
+import { UrbanCurvePanel } from "@/features/documentos/urbano/UrbanCurvePanel";
 import { IoTransferPanel } from "@/features/exportar/IoTransferPanel";
 import { AccessRequestsPanel } from "@/features/configuracoes/AccessRequestsPanel";
 import { VertexTableEditor } from "@/features/configuracoes/VertexTableEditor";
@@ -62,6 +63,7 @@ export function WorkspaceView() {
       {activeModule === "documentos" && (
         <>
           <UrbanRenamePanel />
+          <UrbanCurvePanel />
           <MemorialPanel />
           <AnuenciaPanel />
           <RequerimentoLaudoPanel />
