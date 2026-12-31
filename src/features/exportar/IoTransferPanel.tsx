@@ -8,6 +8,7 @@ import { parseGeoJsonVertices, parseKmlVertices } from "@/lib/io/read-kml-geojso
 import { parseDxfVertices } from "@/lib/io/read-dxf";
 import { parseGpxVertices } from "@/lib/io/read-gpx";
 import { parseRw5Vertices } from "@/lib/io/read-rw5";
+import { parseOdsXmlVertices } from "@/lib/io/read-ods-xml";
 import { buildVerticesDelimited, downloadTextFile } from "@/lib/io/write-txt-csv";
 import { buildPolygonDxf } from "@/lib/io/write-dxf";
 import { buildPolygonKml, buildSigRiDecimalPolygon } from "@/lib/io/write-kml-sigri";
@@ -45,6 +46,10 @@ export function IoTransferPanel() {
     try {
       if (lower.endsWith(".geojson") || lower.endsWith(".json")) {
         applyParsed(parseGeoJsonVertices(text, utmZone), file.name);
+        return;
+      }
+      if (lower.endsWith(".xml")) {
+        applyParsed(parseOdsXmlVertices(text), file.name);
         return;
       }
       if (lower.endsWith(".rw5")) {
@@ -134,7 +139,7 @@ export function IoTransferPanel() {
         <div className="flex flex-wrap items-center gap-2">
           <input
             type="file"
-            accept=".txt,.csv,.rw5,.dxf,.gpx,.kml,.geojson,.json"
+            accept=".txt,.csv,.xml,.rw5,.dxf,.gpx,.kml,.geojson,.json"
             onChange={(e) => handleFile(e.target.files?.[0])}
             className="text-[10.5px]"
           />
@@ -158,6 +163,7 @@ export function IoTransferPanel() {
     </div>
   );
 }
+
 
 
 
