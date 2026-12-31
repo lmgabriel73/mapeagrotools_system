@@ -10,7 +10,10 @@ import {
 } from "@/lib/io/read-memorial";
 import { extractTextFromDocx } from "@/lib/io/read-docx";
 import { downloadTextFile } from "@/lib/io/write-txt-csv";
-import { buildBowditchReport, computeTraverseClosure } from "@/features/reconstituicao/traverse.logic";
+import {
+  buildBowditchReport,
+  computeTraverseClosure,
+} from "@/features/reconstituicao/traverse.logic";
 
 const DEFAULT_LEGS = [
   "90°00'00\" NE;150.0000;Matr. 14.210",
@@ -33,13 +36,22 @@ export function ReconstituicaoPanel() {
     "Informe azimute ou rumo (NE/SE/SW/NW/SO/NO);distância (m);confrontante."
   );
 
-  const closure = computeTraverseClosure(startX, startY, startZ, legsText, startCode, useBowditch);
+  const closure = computeTraverseClosure(
+    startX,
+    startY,
+    startZ,
+    legsText,
+    startCode,
+    useBowditch
+  );
 
   const handleApply = () => {
     const map: Record<string, CoordPoint> = {};
     for (const pt of closure.pts) map[pt.id] = pt;
     useProjectStore.setState({ points: map });
-    setStatus(`${closure.pts.length} vértices reconstituídos (início: ${closure.pts[0]?.code ?? startCode}).`);
+    setStatus(
+      `${closure.pts.length} vértices reconstituídos (início: ${closure.pts[0]?.code ?? startCode}).`
+    );
   };
 
   const handleDownload = () => {
@@ -126,13 +138,20 @@ export function ReconstituicaoPanel() {
         onChange={(e) => setLegsText(e.target.value)}
         className="w-full rounded border border-[#cbd5e1] bg-white p-1.5 font-mono text-[10.5px]"
       />
-      <div className="flex flex-wrap gap-3 rounded border border-[#cbd5e1] bg-white px-2.5 py-1.5 font-mono text-[10px] text-[#1e293b]">
+      <div className="flex flex-wrap items-center gap-3 rounded border border-[#cbd5e1] bg-white px-2.5 py-1.5 font-mono text-[10px] text-[#1e293b]">
         <span>Perímetro cam.: <strong>{closure.totalDist.toFixed(4)} m</strong></span>
         <span>ΔE: <strong>{closure.dE.toFixed(4)} m</strong></span>
         <span>ΔN: <strong>{closure.dN.toFixed(4)} m</strong></span>
         <span>Erro linear: <strong>{closure.linearErr.toFixed(4)} m</strong></span>
         <span>Precisão: <strong>{closure.ratio}</strong></span>
-        <label className="ml-auto flex cursor-pointer items-center gap-1 font-sans text-[10.5px] font-medium"><input type="checkbox" checked={useBowditch} onChange={(e) => setUseBowditch(e.target.checked)} />Compensar erro (Bowditch)</label>
+        <label className="ml-auto flex cursor-pointer items-center gap-1 font-sans text-[10.5px] font-medium">
+          <input
+            type="checkbox"
+            checked={useBowditch}
+            onChange={(e) => setUseBowditch(e.target.checked)}
+          />
+          Compensar erro (Bowditch)
+        </label>
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={handleApply} className="cursor-pointer rounded bg-[#264653] px-3 py-1 font-semibold text-white hover:bg-[#1d3540]">
@@ -142,8 +161,19 @@ export function ReconstituicaoPanel() {
           Extrair de memorial (.txt/.docx)
         </button>
         <button type="button" onClick={handleDownload} className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]">
-          Salvar .reconstituicao</button>
-        <button type="button" onClick={() => downloadTextFile("memorial-bowditch.txt", buildBowditchReport(closure, utmZone, useBowditch))} className="cursor-pointer rounded border border-[#264653] bg-white px-2.5 py-1 font-medium text-[#264653] hover:bg-[#e6eff2]">Relatório Bowditch (.txt)
+          Salvar .reconstituicao
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            downloadTextFile(
+              "memorial-bowditch.txt",
+              buildBowditchReport(closure, utmZone, useBowditch)
+            )
+          }
+          className="cursor-pointer rounded border border-[#264653] bg-white px-2.5 py-1 font-medium text-[#264653] hover:bg-[#e6eff2]"
+        >
+          Relatório Bowditch (.txt)
         </button>
         <button type="button" onClick={() => fileRef.current?.click()} className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]">
           Abrir .reconstituicao
@@ -151,9 +181,37 @@ export function ReconstituicaoPanel() {
         <input ref={memorialRef} type="file" accept=".txt,.md,.docx" onChange={(e) => handleExtractMemorial(e.target.files?.[0])} className="hidden" />
         <input ref={fileRef} type="file" accept=".reconstituicao,.json" onChange={(e) => handleOpen(e.target.files?.[0])} className="hidden" />
       </div>
+      <div className="overflow-x-auto rounded border border-[#cbd5e1] bg-white">
+        <table className="w-full border-collapse font-mono text-[10px]">
+          <thead>
+            <tr className="border-b border-[#d7dde3] bg-[#eef2f6] text-left">
+              <th className="px-1.5 py-1">#</th>
+              <th className="px-1.5 py-1">Vértice</th>
+              <th className="px-1.5 py-1">Dist. acum. (m)</th>
+              <th className="px-1.5 py-1">cE (m)</th>
+              <th className="px-1.5 py-1">cN (m)</th>
+              <th className="px-1.5 py-1">E comp.</th>
+              <th className="px-1.5 py-1">N comp.</th>
+              <th className="px-1.5 py-1">Z (m)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {closure.corrections.map((c, idx) => (
+              <tr key={`${c.code}-${idx}`} className="border-b border-[#e6ebef] last:border-b-0">
+                <td className="px-1.5 py-0.5">{idx + 1}</td>
+                <td className="px-1.5 py-0.5 font-semibold">{c.code}</td>
+                <td className="px-1.5 py-0.5">{c.cumDist.toFixed(4)}</td>
+                <td className="px-1.5 py-0.5">{c.cE.toFixed(4)}</td>
+                <td className="px-1.5 py-0.5">{c.cN.toFixed(4)}</td>
+                <td className="px-1.5 py-0.5">{c.adjX.toFixed(4)}</td>
+                <td className="px-1.5 py-0.5">{c.adjY.toFixed(4)}</td>
+                <td className="px-1.5 py-0.5">{c.z.toFixed(3)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="font-mono text-[10px] text-[#334155]">{status}</div>
     </div>
   );
 }
-
-
