@@ -14,17 +14,19 @@ export function computeTraverseClosure(
   startX: string,
   startY: string,
   startZ: string,
-  legsText: string
+  legsText: string,
+  startCode = "REC-M-0001"
 ): TraverseClosureResult {
   const x0 = Number(startX.replace(",", ".")) || 0;
   const y0 = Number(startY.replace(",", ".")) || 0;
   const z0 = Number(startZ.replace(",", ".")) || 0;
+  const firstCode = startCode.trim().toUpperCase() || "REC-M-0001";
   let x = x0;
   let y = y0;
   let totalDist = 0;
 
   const pts: CoordPoint[] = [
-    { id: "rec-1", code: "REC-M-0001", x, y, z: z0, method: "PG9" },
+    { id: "rec-1", code: firstCode, x, y, z: z0, method: "PG9" },
   ];
 
   const lines = legsText

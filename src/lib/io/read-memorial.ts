@@ -8,6 +8,7 @@ export interface ExtractedLeg {
 }
 
 export interface MemorialStartCoords {
+  code?: string;
   x?: number;
   y?: number;
   z?: number;
@@ -25,6 +26,9 @@ export function extractMemorialStartCoords(rawText: string): MemorialStartCoords
   const flat = rawText.replace(/\r?\n/g, " ").replace(/\s+/g, " ");
   const opening = flat.slice(0, 1200);
 
+  const codeMatch = opening.match(
+    /(?:v[ée]rtice|marco|ponto)(?:\s+inicial)?(?:\s+(?:de\s+partida|denominado|sob\s+o\s+c[óo]digo))?\s+([A-Z0-9]{2,}(?:-[A-Z0-9]+)+)/i
+  );
   const eMatch = opening.match(
     /(?:^|[\s,;(])(?:E|X)(?:\s*[:=]|\s+)\s*([\d.,]+)\s*m?(?=[\s,;).]|$)/i
   );
@@ -36,6 +40,7 @@ export function extractMemorialStartCoords(rawText: string): MemorialStartCoords
   );
 
   const out: MemorialStartCoords = {};
+  if (codeMatch) out.code = codeMatch[1].trim().toUpperCase();
   if (eMatch) {
     const val = parseLocaleNumber(eMatch[1]);
     if (Number.isFinite(val)) out.x = Number(val.toFixed(4));

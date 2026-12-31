@@ -3,7 +3,11 @@
 import { useRef, useState } from "react";
 import { useProjectStore } from "@/store";
 import type { CoordPoint } from "@/store/types";
-import { extractMemorialLegs, extractMemorialStartCoords, legsToReconstituicaoLines } from "@/lib/io/read-memorial";
+import {
+  extractMemorialLegs,
+  extractMemorialStartCoords,
+  legsToReconstituicaoLines,
+} from "@/lib/io/read-memorial";
 import { extractTextFromDocx } from "@/lib/io/read-docx";
 import { downloadTextFile } from "@/lib/io/write-txt-csv";
 import { computeTraverseClosure } from "@/features/reconstituicao/traverse.logic";
@@ -18,6 +22,7 @@ const DEFAULT_LEGS = [
 export function ReconstituicaoPanel() {
   const fileRef = useRef<HTMLInputElement | null>(null);
   const memorialRef = useRef<HTMLInputElement | null>(null);
+  const [startCode, setStartCode] = useState("REC-M-0001");
   const [startX, setStartX] = useState("778240.0000");
   const [startY, setStartY] = useState("7348285.6200");
   const [startZ, setStartZ] = useState("842.150");
@@ -26,18 +31,18 @@ export function ReconstituicaoPanel() {
     "Informe azimute ou rumo (NE/SE/SW/NW/SO/NO);distância (m);confrontante."
   );
 
-  const closure = computeTraverseClosure(startX, startY, startZ, legsText);
+  const closure = computeTraverseClosure(startX, startY, startZ, legsText, startCode);
 
   const handleApply = () => {
     const map: Record<string, CoordPoint> = {};
     for (const pt of closure.pts) map[pt.id] = pt;
     useProjectStore.setState({ points: map });
-    setStatus(`${closure.pts.length} vértices reconstituídos e enviados ao estado compartilhado.`);
+    setStatus(`${closure.pts.length} vértices reconstituídos (início: ${closure.pts[0]?.code ?? startCode}).`);
   };
 
   const handleDownload = () => {
     const payload = JSON.stringify(
-      { startX, startY, startZ, legs: legsText.split(/\r?\n/).filter(Boolean) },
+      { startCode, startX, startY, startZ, legs: legsText.split(/\r?\n/).filter(Boolean) },
       null,
       2
     );
@@ -48,11 +53,13 @@ export function ReconstituicaoPanel() {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text()) as {
+        startCode?: string;
         startX?: string | number;
         startY?: string | number;
         startZ?: string | number;
         legs?: string[];
       };
+      if (data.startCode) setStartCode(String(data.startCode).trim().toUpperCase());
       if (data.startX !== undefined) setStartX(Number(String(data.startX).replace(",", ".")).toFixed(4));
       if (data.startY !== undefined) setStartY(Number(String(data.startY).replace(",", ".")).toFixed(4));
       if (data.startZ !== undefined) setStartZ(Number(String(data.startZ).replace(",", ".")).toFixed(3));
@@ -68,8 +75,11 @@ export function ReconstituicaoPanel() {
   const handleExtractMemorial = async (file?: File) => {
     if (!file) return;
     try {
-      const rawText = file.name.toLowerCase().endsWith(".docx") ? await extractTextFromDocx(file) : await file.text();
+      const rawText = file.name.toLowerCase().endsWith(".docx")
+        ? await extractTextFromDocx(file)
+        : await file.text();
       const start = extractMemorialStartCoords(rawText);
+      if (start.code) setStartCode(start.code);
       if (start.x !== undefined) setStartX(start.x.toFixed(4));
       if (start.y !== undefined) setStartY(start.y.toFixed(4));
       if (start.z !== undefined) setStartZ(start.z.toFixed(3));
@@ -78,9 +88,9 @@ export function ReconstituicaoPanel() {
         setStatus(`Nenhum trecho de azimute/rumo e distância encontrado em ${file.name}.`);
         return;
       }
+      const extra = start.code ? ` (${start.code})` : "";
       setLegsText(legsToReconstituicaoLines(legs));
-      const coordNote = start.x !== undefined || start.y !== undefined ? " + coordenadas iniciais" : "";
-      setStatus(`${legs.length} trecho(s) extraído(s)${coordNote} de ${file.name}.`);
+      setStatus(`${legs.length} trecho(s) extraído(s)${extra} de ${file.name}.`);
     } catch {
       setStatus(`Erro ao extrair memorial de ${file.name}.`);
     } finally {
@@ -91,6 +101,10 @@ export function ReconstituicaoPanel() {
   return (
     <div className="mb-3 space-y-2 rounded border border-[#cfd8e3] bg-[#f4f7fa] p-3 text-[11px]">
       <div className="flex flex-wrap gap-2 font-mono">
+        <label className="flex flex-col">
+          Vértice inicial
+          <input value={startCode} onChange={(e) => setStartCode(e.target.value)} className="mt-0.5 w-32 rounded border border-[#cbd5e1] bg-white px-1.5 py-0.5" />
+        </label>
         <label className="flex flex-col">
           E inicial (m)
           <input value={startX} onChange={(e) => setStartX(e.target.value)} className="mt-0.5 w-28 rounded border border-[#cbd5e1] bg-white px-1.5 py-0.5" />
@@ -137,5 +151,3 @@ export function ReconstituicaoPanel() {
     </div>
   );
 }
-
-
