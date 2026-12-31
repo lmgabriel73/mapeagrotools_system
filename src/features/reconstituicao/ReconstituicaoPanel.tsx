@@ -10,7 +10,7 @@ import {
 } from "@/lib/io/read-memorial";
 import { extractTextFromDocx } from "@/lib/io/read-docx";
 import { downloadTextFile } from "@/lib/io/write-txt-csv";
-import { computeTraverseClosure } from "@/features/reconstituicao/traverse.logic";
+import { buildBowditchReport, computeTraverseClosure } from "@/features/reconstituicao/traverse.logic";
 
 const DEFAULT_LEGS = [
   "90°00'00\" NE;150.0000;Matr. 14.210",
@@ -20,6 +20,7 @@ const DEFAULT_LEGS = [
 ].join("\n");
 
 export function ReconstituicaoPanel() {
+  const utmZone = useProjectStore((s) => s.utmZone);
   const fileRef = useRef<HTMLInputElement | null>(null);
   const memorialRef = useRef<HTMLInputElement | null>(null);
   const [startCode, setStartCode] = useState("REC-M-0001");
@@ -141,7 +142,8 @@ export function ReconstituicaoPanel() {
           Extrair de memorial (.txt/.docx)
         </button>
         <button type="button" onClick={handleDownload} className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]">
-          Salvar .reconstituicao
+          Salvar .reconstituicao</button>
+        <button type="button" onClick={() => downloadTextFile("memorial-bowditch.txt", buildBowditchReport(closure, utmZone, useBowditch))} className="cursor-pointer rounded border border-[#264653] bg-white px-2.5 py-1 font-medium text-[#264653] hover:bg-[#e6eff2]">Relatório Bowditch (.txt)
         </button>
         <button type="button" onClick={() => fileRef.current?.click()} className="cursor-pointer rounded border border-[#cbd5e1] bg-white px-2.5 py-1 font-medium text-[#1e293b] hover:bg-[#eef2f5]">
           Abrir .reconstituicao
@@ -153,4 +155,5 @@ export function ReconstituicaoPanel() {
     </div>
   );
 }
+
 

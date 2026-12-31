@@ -1,8 +1,21 @@
 ﻿import type { CoordPoint } from "@/store/types";
 import { parseAngleOrBearingToAzimuth } from "@/lib/geo/bearing";
 
+export interface BowditchVertexCorrection {
+  code: string;
+  cumDist: number;
+  cE: number;
+  cN: number;
+  rawX: number;
+  rawY: number;
+  adjX: number;
+  adjY: number;
+  z: number;
+}
+
 export interface TraverseClosureResult {
   pts: CoordPoint[];
+  corrections: BowditchVertexCorrection[];
   totalDist: number;
   dE: number;
   dN: number;
@@ -73,17 +86,62 @@ export function computeTraverseClosure(
   const linearErr = Math.hypot(dE, dN);
   const ratio = linearErr > 1e-6 ? `1:${Math.round(totalDist / linearErr)}` : "Exato (0)";
 
+  const corrections: BowditchVertexCorrection[] = [];
   const pts: CoordPoint[] = rawEntries.map(({ pt, cumDist }) => {
     const weight = applyBowditch && totalDist > 0 ? cumDist / totalDist : 0;
-    const adjX = pt.x - dE * weight;
-    const adjY = pt.y - dN * weight;
-    return {
-      ...pt,
-      x: Number(adjX.toFixed(4)),
-      y: Number(adjY.toFixed(4)),
-      z: Number(pt.z.toFixed(3)),
-    };
+    const cE = -dE * weight;
+    const cN = -dN * weight;
+    const adjX = Number((pt.x + cE).toFixed(4));
+    const adjY = Number((pt.y + cN).toFixed(4));
+    const zFixed = Number(pt.z.toFixed(3));
+
+    corrections.push({
+      code: pt.code,
+      cumDist,
+      cE,
+      cN,
+      rawX: pt.x,
+      rawY: pt.y,
+      adjX,
+      adjY,
+      z: zFixed,
+    });
+
+    return { ...pt, x: adjX, y: adjY, z: zFixed };
   });
 
-  return { pts, totalDist, dE, dN, linearErr, ratio };
+  return { pts, corrections, totalDist, dE, dN, linearErr, ratio };
+}
+
+export function buildBowditchReport(
+  result: TraverseClosureResult,
+  utmZone: string,
+  bowditchApplied: boolean
+): string {
+  const header = [
+    "MEMORIAL DE COMPENSAÇÃO BOWDITCH — RECONSTITUIÇÃO",
+    `Sistema: SIRGAS 2000 / UTM Fuso ${utmZone}`,
+    `Compensação aplicada: ${bowditchApplied ? "Sim (proporcional à distância acumulada)" : "Não (coordenadas brutas)"}`,
+    `Perímetro caminhado: ${result.totalDist.toFixed(4)} m`,
+    `Erro bruto: ΔE = ${result.dE.toFixed(4)} m | ΔN = ${result.dN.toFixed(4)} m | Erro linear = ${result.linearErr.toFixed(4)} m | Precisão = ${result.ratio}`,
+    "",
+    "ORDEM\tVERTICE\tDIST_ACUM_M\tcE_M\tcN_M\tE_BRUTO\tN_BRUTO\tE_COMPENSADO\tN_COMPENSADO\tZ_M",
+  ];
+
+  const rows = result.corrections.map((c, idx) =>
+    [
+      idx + 1,
+      c.code,
+      c.cumDist.toFixed(4),
+      c.cE.toFixed(4),
+      c.cN.toFixed(4),
+      c.rawX.toFixed(4),
+      c.rawY.toFixed(4),
+      c.adjX.toFixed(4),
+      c.adjY.toFixed(4),
+      c.z.toFixed(3),
+    ].join("\t")
+  );
+
+  return [...header, ...rows].join("\r\n");
 }
