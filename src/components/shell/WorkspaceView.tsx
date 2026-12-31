@@ -14,6 +14,7 @@ import { ReconstituicaoPanel } from "@/features/reconstituicao/ReconstituicaoPan
 import { MemorialPanel } from "@/features/documentos/MemorialPanel";
 import { AnuenciaPanel } from "@/features/documentos/AnuenciaPanel";
 import { RequerimentoLaudoPanel } from "@/features/documentos/RequerimentoLaudoPanel";
+import { DispensaAssinaturaPanel } from "@/features/documentos/DispensaAssinaturaPanel";
 import { UrbanRenamePanel } from "@/features/documentos/urbano/UrbanRenamePanel";
 import { IoTransferPanel } from "@/features/exportar/IoTransferPanel";
 import { AccessRequestsPanel } from "@/features/configuracoes/AccessRequestsPanel";
@@ -63,6 +64,7 @@ export function WorkspaceView() {
           <MemorialPanel />
           <AnuenciaPanel />
           <RequerimentoLaudoPanel />
+          <DispensaAssinaturaPanel />
         </>
       )}
       {activeModule === "ajustamento-rtk" && <RtkDeltaPanel />}
