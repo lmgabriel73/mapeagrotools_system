@@ -326,7 +326,7 @@ export function PolygonCadCanvas() {
 
   return (
     <div className="mb-3 overflow-hidden rounded border border-[#b8c4cf] bg-white text-[11px]">
-            <div className="flex min-h-[540px]">
+            <div className="flex h-[calc(100vh-255px)] min-h-[380px]">
         <div className="flex shrink-0 flex-row select-none">
           <button
             type="button"
@@ -396,7 +396,7 @@ export function PolygonCadCanvas() {
           </aside>
         )}
         <div className="relative flex-1 bg-white">
-          <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} onMouseDown={handleMouseDown} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp} onContextMenu={(e) => e.preventDefault()} onMouseMove={handleMove} onClick={handleCanvasClick} onWheel={handleWheel} className="block h-[540px] w-full cursor-crosshair bg-white select-none">
+          <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} onMouseDown={handleMouseDown} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp} onContextMenu={(e) => e.preventDefault()} onMouseMove={handleMove} onClick={handleCanvasClick} onWheel={handleWheel} className="block h-full w-full cursor-crosshair bg-white select-none">
             {xTicks.map((gx) => {
               const { sx } = toScreen(gx, midY);
               return (

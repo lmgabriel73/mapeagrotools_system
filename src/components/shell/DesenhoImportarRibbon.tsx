@@ -186,6 +186,7 @@ export function DesenhoImportarRibbon({ mode }: { mode: "desenho" | "importar" }
               <span className="mt-1">{t}</span>
             </button>
           ))}
+          <div className="ml-auto flex items-center pr-2"><AuthBar /></div>
         </div>
       ) : (
         <div className="flex items-stretch gap-1 overflow-x-auto border-b border-[#cbd5e1] px-2 py-1.5">
