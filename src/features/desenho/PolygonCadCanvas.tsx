@@ -50,7 +50,7 @@ export function PolygonCadCanvas() {
   );
 
   const width = 920;
-  const height = 430;
+  const height = 540;
   const pad = 54;
 
   const bounds = useMemo(() => {
@@ -326,19 +326,7 @@ export function PolygonCadCanvas() {
 
   return (
     <div className="mb-3 overflow-hidden rounded border border-[#b8c4cf] bg-white text-[11px]">
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#cbd5e1] bg-[#eef2f5] px-2.5 py-1 text-[10.5px]">
-        <button type="button" onClick={() => setShowProps((v) => !v)} className="cursor-pointer rounded border border-[#94a3b8] bg-white px-2 py-0.5 font-semibold text-[#1e293b]">Propriedades</button>
-        <button type="button" onClick={() => setOsnap((v) => !v)} className={`cursor-pointer rounded px-2 py-0.5 font-semibold ${osnap ? "bg-[#1e9e54] text-white" : "border border-[#cbd5e1] bg-white text-[#475569]"}`}>OSNAP</button>
-        <button type="button" onClick={() => setOrtho((v) => !v)} className={`cursor-pointer rounded px-2 py-0.5 font-semibold ${ortho ? "bg-[#1e9e54] text-white" : "border border-[#cbd5e1] bg-white text-[#475569]"}`}>ORTHO</button>
-        <button type="button" onClick={() => setShowExt((v) => !v)} className={`cursor-pointer rounded px-2 py-0.5 font-medium ${showExt ? "border border-[#1e9e54] bg-[#e6f6ec] text-[#136c39]" : "border border-[#cbd5e1] bg-white text-[#475569]"}`}>Extensão</button>
-        <span className="rounded border border-[#cbd5e1] bg-white px-2 py-0.5 font-mono text-[#1e293b]">SIRGAS2000</span>
-        <span className="text-[#475569]">UTM fuso:</span>
-        <select value={utmZone} onChange={(e) => setUtmZone(e.target.value as BrazilUtmZone)} className="rounded border border-[#cbd5e1] bg-white px-1.5 py-0.5 font-mono">
-          {BRAZIL_UTM_ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
-        </select>
-        <button type="button" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); setCmdLog("Zoom estendido."); }} className="ml-auto cursor-pointer rounded border border-[#cbd5e1] bg-white px-2 py-0.5 text-[#1e293b]">Zoom Extensão</button><button type="button" onClick={handleExportSvg} className="cursor-pointer rounded border border-[#264653] bg-white px-2 py-0.5 font-medium text-[#264653]">Exportar vista (.svg)</button>
-      </div>
-            <div className="flex min-h-[430px]">
+            <div className="flex min-h-[540px]">
         <div className="flex shrink-0 flex-row select-none">
           <button
             type="button"
@@ -366,13 +354,13 @@ export function PolygonCadCanvas() {
           </button>
         </div>
         {showVerts && (
-          <aside className="h-[430px] w-80 shrink-0 overflow-x-auto overflow-y-scroll border-r border-[#cbd5e1] bg-[#f8fafc] p-2 text-[10.5px]">
+          <aside className="h-[540px] w-80 shrink-0 overflow-x-auto overflow-y-scroll border-r border-[#cbd5e1] bg-[#f8fafc] p-2 text-[10.5px]">
             <div className="sticky top-0 z-10 mb-1.5 bg-[#1b3146] px-2 py-1 font-bold tracking-wide text-white">VÉRTICES</div>
             <VertexTableEditor />
           </aside>
         )}
         {showProps && (
-          <aside className="h-[430px] w-80 shrink-0 overflow-x-auto overflow-y-scroll border-r border-[#cbd5e1] bg-[#f8fafc] p-2 text-[10.5px]">
+          <aside className="h-[540px] w-80 shrink-0 overflow-x-auto overflow-y-scroll border-r border-[#cbd5e1] bg-[#f8fafc] p-2 text-[10.5px]">
             <div className="sticky top-0 z-10 mb-1.5 bg-[#1b3146] px-2 py-1 font-bold tracking-wide text-white">PROPRIEDADES</div>
             <div className="border-b border-[#cbd5e1] bg-[#2a4763] px-2.5 py-1 text-[10px] font-semibold text-white">▾ Propriedade da seleção</div>
             <div className="space-y-1.5 px-1 py-1 text-[10.5px] text-[#334155]">
@@ -398,7 +386,7 @@ export function PolygonCadCanvas() {
           </aside>
         )}
         <div className="relative flex-1 bg-white">
-          <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} onMouseDown={handleMouseDown} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp} onContextMenu={(e) => e.preventDefault()} onMouseMove={handleMove} onClick={handleCanvasClick} onWheel={handleWheel} className="block h-[430px] w-full cursor-crosshair bg-white select-none">
+          <svg ref={svgRef} viewBox={`0 0 ${width} ${height}`} onMouseDown={handleMouseDown} onMouseUp={handleMouseUp} onMouseLeave={handleMouseUp} onContextMenu={(e) => e.preventDefault()} onMouseMove={handleMove} onClick={handleCanvasClick} onWheel={handleWheel} className="block h-[540px] w-full cursor-crosshair bg-white select-none">
             {xTicks.map((gx) => {
               const { sx } = toScreen(gx, midY);
               return (
@@ -434,6 +422,18 @@ export function PolygonCadCanvas() {
         </div>
       </div>
       <div className="border-t border-[#cbd5e1] bg-[#eef2f5] px-2.5 py-1.5 font-mono text-[10px] text-[#334155]">
+                <div className="mb-1.5 flex flex-wrap items-center gap-1.5 border-b border-[#cbd5e1] pb-1.5 font-sans text-[10.5px]">
+          <button type="button" onClick={() => setOsnap((v) => !v)} className={`cursor-pointer rounded px-2 py-0.5 font-semibold ${osnap ? "bg-[#1e9e54] text-white" : "border border-[#cbd5e1] bg-white text-[#475569]"}`}>OSNAP</button>
+          <button type="button" onClick={() => setOrtho((v) => !v)} className={`cursor-pointer rounded px-2 py-0.5 font-semibold ${ortho ? "bg-[#1e9e54] text-white" : "border border-[#cbd5e1] bg-white text-[#475569]"}`}>ORTHO</button>
+          <button type="button" onClick={() => setShowExt((v) => !v)} className={`cursor-pointer rounded px-2 py-0.5 font-medium ${showExt ? "border border-[#1e9e54] bg-[#e6f6ec] text-[#136c39]" : "border border-[#cbd5e1] bg-white text-[#475569]"}`}>Extensão</button>
+          <span className="rounded border border-[#cbd5e1] bg-white px-2 py-0.5 font-mono text-[#1e293b]">SIRGAS2000</span>
+          <span className="text-[#475569]">UTM fuso:</span>
+          <select value={utmZone} onChange={(e) => setUtmZone(e.target.value as BrazilUtmZone)} className="rounded border border-[#cbd5e1] bg-white px-1.5 py-0.5 font-mono">
+            {BRAZIL_UTM_ZONES.map((z) => <option key={z} value={z}>{z}</option>)}
+          </select>
+          <button type="button" onClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); setCmdLog("Zoom estendido."); }} className="ml-auto cursor-pointer rounded border border-[#cbd5e1] bg-white px-2 py-0.5 text-[#1e293b]">Zoom Extensão</button>
+          <button type="button" onClick={handleExportSvg} className="cursor-pointer rounded border border-[#264653] bg-white px-2 py-0.5 font-medium text-[#264653]">Exportar vista (.svg)</button>
+        </div>
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
           <span>LINHA DE COMANDO: <strong>{activeTool}</strong> — {cmdLog}</span>
           <span>E: {formatXY(cursor.x)} | N: {formatXY(cursor.y)} | Z: {formatZ(cursor.z)}</span>
