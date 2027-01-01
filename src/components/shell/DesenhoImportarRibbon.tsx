@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useProjectStore } from "@/store";
+import { AuthBar } from "@/components/shell/AuthBar";
 import { RibbonIcon } from "@/components/shell/ribbon-icons";
 import { dispatchCadAction, type CadActionType } from "@/features/desenho/cad-events";
 import { parseVerticesText } from "@/lib/io/read-txt-csv";

@@ -24,12 +24,14 @@ export function AuthBar() {
   if (!userEmail) return null;
 
   return (
-    <div className="flex shrink-0 items-center gap-2 rounded border border-white/20 bg-white/10 px-2 py-0.5 text-[10.5px] text-white">
-      <span className="max-w-[210px] truncate">{userEmail}</span>
+    <div className="flex shrink-0 items-center gap-2 rounded border border-[#bbf7d0] bg-[#f0fdf4] px-2.5 py-1 text-[10.5px] text-[#14532d]">
+      <span>
+        Autenticado: <strong>{userEmail}</strong>
+      </span>
       <button
         type="button"
         onClick={() => getSupabaseClient().auth.signOut()}
-        className="cursor-pointer rounded bg-white/15 px-1.5 py-0.5 text-[10px] font-semibold text-white hover:bg-white/25"
+        className="cursor-pointer rounded border border-[#86efac] bg-white px-2 py-0.5 text-[10px] font-medium text-[#166534] hover:bg-[#dcfce7]"
       >
         Sair
       </button>
