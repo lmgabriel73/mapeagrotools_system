@@ -1,7 +1,7 @@
 "use client";
 
 import { useProjectStore } from "@/store";
-import type { ModuleId } from "@/store/types";
+type ModuleId = Parameters<ReturnType<typeof useProjectStore.getState>["setActiveModule"]>[0];
 
 const PRIMARY_TABS: Array<{ id: ModuleId; label: string }> = [
   { id: "desenho", label: "DESENHO" },
