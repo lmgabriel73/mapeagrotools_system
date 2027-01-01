@@ -44,7 +44,7 @@ export function PolygonCadCanvas() {
   const [cmdInput, setCmdInput] = useState("");
 
   const list = Object.values(points);
-  const { ordered, areaM2, areaHa, perimeterM } = useMemo(
+  const { ordered, segments, areaM2, areaHa, perimeterM } = useMemo(
     () => computePolygonMetrics(list),
     [list]
   );
@@ -380,7 +380,17 @@ export function PolygonCadCanvas() {
                 <div>Área: <strong>{formatXY(areaM2)} m²</strong></div>
                 <div>Hectares: <strong>{formatXY(areaHa)} ha</strong></div>
                 <div>Perímetro: <strong>{formatXY(perimeterM)} m</strong></div>
-                <div>Vértices: <strong>{ordered.length}</strong></div>
+                                <div>Vértices: <strong>{ordered.length}</strong></div>
+                {ordered[0] && (
+                  <div>
+                    Início (N/O): <strong>{ordered[0].code}</strong> (Z {formatZ(ordered[0].z)} m)
+                  </div>
+                )}
+                {segments[0] && ordered[1] && (
+                  <div>
+                    1º lado: <strong>{ordered[0].code} → {ordered[1].code}</strong> | Az {formatDms(segments[0].azimuthDeg)} | Dist {formatXY(segments[0].distanceM)} m
+                  </div>
+                )}
               </div>
             </div>
           </aside>
