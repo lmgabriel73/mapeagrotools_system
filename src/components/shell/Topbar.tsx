@@ -1,5 +1,6 @@
-﻿"use client";
+"use client";
 
+import { AuthBar } from "@/components/shell/AuthBar";
 import { useProjectStore } from "@/store";
 import { MODULE_TABS } from "@/store/slices/ui.slice";
 
@@ -36,6 +37,7 @@ export function Topbar() {
           </div>
         );
       })}
-    </header>
+      <div className="ml-auto"><AuthBar /></div>
+</header>
   );
 }
