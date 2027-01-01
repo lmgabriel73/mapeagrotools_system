@@ -48,7 +48,7 @@ export function Topbar() {
           alt="Logo MapeagroTools"
           className="h-11 w-auto object-contain"
         />
-        <span className="text-[13px] font-bold tracking-wide text-white">
+        <span className="text-[26px] leading-tight font-bold tracking-wide text-white">
           Mapeagro Tools - Engenharia e Agrimensura Rural
         </span>
       </div>
